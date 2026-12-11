@@ -168,7 +168,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261211e';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261211h';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -195,7 +195,7 @@ const tileMeshes={};// key x0_y1 -> mesh
 // Stage 5.2 / Final: the 5.1 work area east of the abutment is regraded to the approach profile and paved
 function liftH(x,y){if(x<LF.x0||x>LF.x0+LF.dx*(LF.hE.length-1))return 0;const f=(x-LF.x0)/LF.dx,i=Math.min(LF.hE.length-2,Math.floor(f)),u=f-i,I=a=>a[i]+(a[i+1]-a[i])*u;
  const hE=I(LF.hE),yS=I(LF.yS),yc=I(LF.yc);if(hE<=0)return 0;let h;if(y>=yS)h=hE-0.6;else if(y>=yc)h=hE;else h=Math.max(0,hE-(yc-y)/8);
- if(y<yS){const t=Math.min(1,Math.max(0,(x-826)/20));h*=t*t*(3-2*t);}if(LF.yN){const yN=I(LF.yN);if(y>yN)h-=(y-yN)/2;}return Math.max(0,h);}
+ if(y<yS){const t=Math.min(1,Math.max(0,(x-806)/20));h*=t*t*(3-2*t);}if(LF.yN){const yN=I(LF.yN);if(y>yN)h-=(y-yN)/2;}return Math.max(0,h);}
 let liftOn=false;const liftTiles=[];
 function liftGeo(t){const g=new T.PlaneGeometry(TS,TS,128,128);g.userData.t=t;liftTiles.push(g);setLiftGeo(g);return g;}
 function setLiftGeo(g){const t=g.userData.t,p=g.attributes.position,cx=t.x0+TS/2,cy=t.y1-TS/2;for(let k=0;k<p.count;k++)p.setZ(k,liftOn?liftH(cx+p.getX(k),cy+p.getY(k)):0);p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
@@ -218,22 +218,22 @@ const deckM=std(0xffffff,{roughness:0.92});
 const botM=std(0xa9a59c,{map:concT,roughness:0.95,side:T.DoubleSide}),fasM=std(0xffffff,{map:concT,roughness:0.9,side:T.DoubleSide}),fillM=std(0xffffff,{map:precT,roughness:0.88,side:T.DoubleSide});
 const pick=[];const steelM=std(0x5e6266,{roughness:0.5,metalness:0.5});
 // ---------------------------------------------------------------- excavation holes (ground, fill and deck surfaces are cut where a pit is open)
-const HOLEMAX=16;const holeU={uHA:{value:Array.from({length:HOLEMAX},()=>new T.Vector2())},uHB:{value:Array.from({length:HOLEMAX},()=>new T.Vector2())},uNA:{value:0},uNB:{value:0}};
+const HOLEMAX=16;const holeU={uHA:{value:Array.from({length:HOLEMAX},()=>new T.Vector2())},uHB:{value:Array.from({length:HOLEMAX},()=>new T.Vector2())},uHC:{value:Array.from({length:HOLEMAX},()=>new T.Vector2())},uNA:{value:0},uNB:{value:0},uNC:{value:0}};
 function holePatch(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,holeU);
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vWP;uniform vec2 uHA[${HOLEMAX}];uniform vec2 uHB[${HOLEMAX}];uniform int uNA;uniform int uNB;
+varying vec3 vWP;uniform vec2 uHA[${HOLEMAX}];uniform vec2 uHB[${HOLEMAX}];uniform vec2 uHC[${HOLEMAX}];uniform int uNA;uniform int uNB;uniform int uNC;
 bool inPoly(vec2 p,vec2 P[${HOLEMAX}],int n){bool c=false;for(int i=0;i<${HOLEMAX};i++){if(i>=n)break;int j=i==0?n-1:i-1;vec2 a=P[i];vec2 b;for(int k=0;k<${HOLEMAX};k++){if(k==j){b=P[k];}}
- if(((a.y>p.y)!=(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))c=!c;}return c;}`).replace('void main() {','void main() {\nif((uNA>2&&inPoly(vWP.xz,uHA,uNA))||(uNB>2&&inPoly(vWP.xz,uHB,uNB)))discard;');};
+ if(((a.y>p.y)!=(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))c=!c;}return c;}`).replace('void main() {','void main() {\nif((uNA>2&&inPoly(vWP.xz,uHA,uNA))||(uNB>2&&inPoly(vWP.xz,uHB,uNB))||(uNC>2&&inPoly(vWP.xz,uHC,uNC)))discard;');};
  m.customProgramCacheKey=()=>'hole';return m;}
-function setHoles(list){[['uHA','uNA'],['uHB','uNB']].forEach(([pa,na],i)=>{const p=list[i]||[];holeU[na].value=p.length;p.slice(0,HOLEMAX).forEach((q,k)=>holeU[pa].value[k].set(q[0],-q[1]));});}
+function setHoles(list){[['uHA','uNA'],['uHB','uNB'],['uHC','uNC']].forEach(([pa,na],i)=>{const p=list[i]||[];holeU[na].value=p.length;p.slice(0,HOLEMAX).forEach((q,k)=>holeU[pa].value[k].set(q[0],-q[1]));});}
 [deckM,botM,fasM,fillM,concM,groundM,outer.material].forEach(holePatch);
 const structs={};
 {const grp=new T.Group();S.add(grp);
  const dk=meshFrom(geo.top,deckM,'deck',grp);
  const hg=dk.geometry.clone();const p=hg.attributes.position,u=[];for(let i=0;i<p.count;i++)u.push((p.getX(i)-X0)/(X1-X0),(-p.getZ(i)-Y0)/(Y1-Y0));hg.setAttribute('uv',new T.Float32BufferAttribute(u,2));
  const hm=new T.Mesh(hg,hlM);hm.renderOrder=2;hm.visible=false;grp.add(hm);
- meshFrom(geo.bot,botM,'w',grp);meshFrom(geo.par,concM,'w',grp);if(geo.parS&&geo.parS.i.length)window.__parS=meshFrom(geo.parS,concM,'w',grp);meshFrom(geo.fas,fasM,'w',grp);meshFrom(geo.fill,fillM,'w',grp);if(geo.slope&&geo.slope.i.length){const gT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#7d8f55',34,41);});gT.wrapS=gT.wrapT=T.RepeatWrapping;const slM=new T.MeshStandardMaterial({map:gT,roughness:1,side:T.DoubleSide});const sg=new T.BufferGeometry();const sv=geo.slope.v;sg.setAttribute('position',new T.Float32BufferAttribute(sv,3));const su=[];for(let i=0;i<sv.length;i+=3)su.push(sv[i]/24,sv[i+2]/24);sg.setAttribute('uv',new T.Float32BufferAttribute(su,2));sg.setIndex(geo.slope.i);sg.computeVertexNormals();const sm=new T.Mesh(sg,slM);sm.receiveShadow=true;sm.castShadow=false;grp.add(sm);}
+ meshFrom(geo.bot,botM,'w',grp);meshFrom(geo.par,concM,'w',grp);if(geo.parS&&geo.parS.i.length)window.__parS=meshFrom(geo.parS,concM,'w',grp);meshFrom(geo.fas,fasM,'w',grp);meshFrom(geo.fill,fillM,'w',grp);if(geo.bench&&geo.bench.i.length){const bm=meshFrom(geo.bench,deckM,'deck',grp);}if(geo.slope&&geo.slope.i.length){const gT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#7d8f55',34,41);});gT.wrapS=gT.wrapT=T.RepeatWrapping;const slM=holePatch(new T.MeshStandardMaterial({map:gT,roughness:1,side:T.DoubleSide}));const sg=new T.BufferGeometry();const sv=geo.slope.v;sg.setAttribute('position',new T.Float32BufferAttribute(sv,3));const su=[];for(let i=0;i<sv.length;i+=3)su.push(sv[i]/24,sv[i+2]/24);sg.setAttribute('uv',new T.Float32BufferAttribute(su,2));sg.setIndex(geo.slope.i);sg.computeVertexNormals();const sm=new T.Mesh(sg,slM);sm.receiveShadow=true;sm.castShadow=false;grp.add(sm);}if(geo.slopeS&&geo.slopeS.i.length){const g2=new T.BufferGeometry();const v2=geo.slopeS.v.map((c,k)=>k%3===2?-c:c);g2.setAttribute('position',new T.Float32BufferAttribute(v2,3));const u2=[];for(let i=0;i<v2.length;i+=3)u2.push(v2[i]/24,v2[i+2]/24);g2.setAttribute('uv',new T.Float32BufferAttribute(u2,2));g2.setIndex(geo.slopeS.i);g2.computeVertexNormals();const gT2=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#7d8f55',34,41);});gT2.wrapS=gT2.wrapT=T.RepeatWrapping;window.__slopeS=new T.Mesh(g2,holePatch(new T.MeshStandardMaterial({map:gT2,roughness:1,side:T.DoubleSide})));grp.add(window.__slopeS);}
  structs.F=structs['51']=structs['52']={grp,deck:dk,hl:hm};}
 let deck=structs.F.deck,deckHL=structs.F.hl;
 // ---------------------------------------------------------------- construction sequence (structure.py -> seq.json)
@@ -319,17 +319,18 @@ function applySeq(now,animate){const prev=seqNow;seqNow=now;const ghostOn=docume
   else{if(!it.fading){it.mesh.visible=vis;it.mesh.position.y=0;}else if(!animate){endFade(it,vis);}}
   it.gh.visible=ghostOn&&now[0]<3&&cmpSK(it.born,next)===0&&!(it.gone&&cmpSK(it.gone,next)<=0);}
  for(const q of EQ)q.g.visible=cmpSK(q.born,now)<=0&&cmpSK(q.gone,now)>0;
+ if(window.__twG)window.__twG.visible=!(now[0]===1&&now[1]<(seq.twStep||0));
  // open excavations
  const act=[];const H=seq.holes;
  const stg=now[0]===1?'51':now[0]===2?'52':null;
- if(stg){for(const key of [stg,'b'+stg]){const h=H[key];if(now[1]>=h.open[0]&&now[1]<h.open[1])act.push(h.pit);}}
+ if(stg){for(const key of [stg,'b'+stg,'t'+stg]){const h=H[key];if(h&&now[1]>=h.open[0]&&now[1]<h.open[1])act.push(h.pit);}}
  setHoles(act);}
 // sequence UI
 const stepUI={range:document.getElementById('sRange'),title:document.getElementById('sTitle'),desc:document.getElementById('sDesc'),src:document.getElementById('sSrc'),n:document.getElementById('stepN'),sec:document.getElementById('seqSec'),play:document.getElementById('sPlay'),today:document.getElementById('sToday')};
-const stepCam=t=>/Bent 11/.test(t)?'b11':/girder|Deck|deck|parapet|Bearings/.test(t)?'span':/Gravix/.test(t)?'twall':/MOT/.test(t)?'over2':'abut';
+const stepCam=t=>/Bent 11/.test(t)?'b11':/girder|Deck|deck|parapet|Bearings/.test(t)?'span':/Gravix|T-Wall|outside the sheeting|Grade + pave/.test(t)?'twall':/MOT/.test(t)?'over2':'abut';
 let curStep=0,playing=null;
 function showStep(k,animate,follow){const st=stage;if(st==='F'){applySeq([3,0],false);return;}const L=seq.steps[st];k=Math.max(0,Math.min(L.length-1,k));curStep=k;
- stepUI.range.max=L.length-1;stepUI.range.value=k;const s_=L[k];stepUI.n.textContent=`Step ${k+1} of ${L.length}`;stepUI.title.textContent=s_.t;stepUI.desc.textContent=s_.d||'';stepUI.src.textContent=s_.src?'Sheets: '+s_.src:'';
+ stepUI.range.max=L.length-1;stepUI.range.value=k;const s_=L[k];stepUI.n.textContent=`Step ${k+1} of ${L.length}`;stepUI.title.textContent=s_.t;stepUI.desc.textContent=s_.d||'';stepUI.src.textContent=s_.src?'Sheets: '+s_.src:'';if(!window.__chkEl){const e=document.createElement('div');e.style.cssText='margin-top:6px;padding:6px 8px;border-left:3px solid #003F23;background:rgba(0,63,35,.06);font-size:12.5px;line-height:1.35;color:#1d1d1b';stepUI.src.after(e);window.__chkEl=e;}window.__chkEl.textContent=s_.chk?'Check: '+s_.chk:'';window.__chkEl.style.display=s_.chk?'block':'none';
  const td=seq.today[st];stepUI.today.style.display=(td!==undefined)?'block':'none';if(td!==undefined){stepUI.today.textContent=k===td?'◆ This step matches the site today (Dec 2026): sheeting in, piles next.':'◆ Site today (Dec 2026) is at step '+(td+1)+'.';stepUI.today.classList.toggle('now',k===td);}
  applySeq([st==='51'?1:2,k],animate);
  if(follow&&document.getElementById('tFollow').checked&&mode==='orbit'&&!ride)flyTo(stepCam(s_.t+' '+(st==='52'?'n':'s')),st);}
@@ -550,9 +551,9 @@ for(const l of labels){const t=l.t.replace(/\s+/g,' ');const c=document.createEl
 let _dcl=0;function declutter(){const H=R.domElement.clientHeight||800,W=R.domElement.clientWidth||1200;const k=0.034/Math.tan(C.fov*Math.PI/360)*H/2;const boxes=[];const L=labG.children.map(sp=>({sp,d:sp.position.distanceTo(C.position)})).sort((a,b)=>a.d-b.d);
  for(const {sp,d} of L){const p=sp.position.clone().project(C);if(p.z>1||d>3200){sp.visible=false;continue;}const x=(p.x+1)/2*W,y=(1-p.y)/2*H,hw=sp.userData.aw*k/2+6,hh=k/2+4;const hit=boxes.some(b=>Math.abs(b[0]-x)<b[2]+hw&&Math.abs(b[1]-y)<b[3]+hh);sp.visible=!hit;if(!hit)boxes.push([x,y,hw,hh]);}}
 // T-wall section tags (small, world-scaled)
-const twG=new T.Group();S.add(twG);
+const twG=new T.Group();S.add(twG);window.__twG=twG;
 for(const l of (seq.twlab||[])){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=256;c.height=72;
- x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect?x.roundRect(0,0,256,72,8):x.rect(0,0,256,72);x.fill();x.strokeStyle='#c8642c';x.lineWidth=3;x.stroke();
+ x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect?x.roundRect(0,0,256,72,8):x.rect(0,0,256,72);x.fill();x.strokeStyle='#003F23';x.lineWidth=3;x.stroke();
  x.fillStyle='#1c2127';x.font='600 26px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.t,12,32);x.fillStyle='#55606b';x.font='20px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.s,12,60);
  const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(9,9*72/256,1);sp.position.set(l.x,l.h+2,-l.y);twG.add(sp);}
 // ---------------------------------------------------------------- vehicles
@@ -642,7 +643,7 @@ async function loadMarks(st){if(!mkCache[st]){try{const r=await fetch('mk_'+st+'
  const mk=(v,i,m)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(v,3));bg.setIndex(new T.BufferAttribute(i,1));bg.computeVertexNormals();const me=new T.Mesh(bg,m);me.receiveShadow=true;me.renderOrder=1;return me;};
  const grp=new T.Group();grp.add(mk(vW,iW,mkMat.W));grp.add(mk(vY,iY,mkMat.Y));mkCache[st]=grp;}catch(e){console.log('marks',e);return;}}
  while(mkG.children.length)mkG.remove(mkG.children[0]);if(stage===st)mkG.add(mkCache[st]);}
-async function setStage(s){if(!tx.stages[s])return;stage=s;loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+async function setStage(s){if(!tx.stages[s])return;stage=s;loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  document.getElementById('sub').textContent={'51':'Stage 5.1 maintenance of traffic','52':'Stage 5.2 – traffic flipped (sketch)','F':'Final configuration'}[s];
  // restore all, then hide
  for(const k in all51){const im={drums:drums51,tcb:tcb51,att:att51,delin:delin51,posts:posts51}[k];hideInst(im,all51[k],false);if(k==='drums')hideInst(rings51,all51[k],false);}
@@ -661,7 +662,7 @@ async function setStage(s){if(!tx.stages[s])return;stage=s;loadMarks(s);if(windo
 function stopPlayIfStage(){}
 // ---------------------------------------------------------------- UI and cameras
 let mode='orbit',ride=null;const look={yaw:0,pitch:-0.1};const keys={};
-const views={abut:[[470,95,-840],[532,0,-752]],abutN:[[470,95,-690],[532,0,-790]],b11:[[392,70,-700],[444,8,-768]],b11N:[[392,70,-835],[444,8,-768]],span:[[370,95,-680],[490,14,-768]],twall:[[575,70,-655],[610,8,-728]],over2:[[300,260,-560],[520,10,-760]],cutA:[[575,45,-765],[520,6,-765]],cutL:[[530,40,-850],[530,6,-760]],over:[[-380,1750,1500],[420,0,-520]],plan:[[600,4300,-300.1],[600,0,-300]],ramp:[[120,230,-160],[420,12,-560]],tie:[[1500,220,-1150],[1050,0,-790]],corbin:[[880,380,420],[650,0,-120]],cam:[[620,75,-930],[200,15,-700]]};
+const views={abut:[[470,95,-840],[532,0,-752]],abutN:[[470,95,-690],[532,0,-790]],b11:[[392,70,-700],[444,8,-768]],b11N:[[392,70,-835],[444,8,-768]],span:[[370,95,-680],[490,14,-768]],twall:[[585,75,-630],[700,8,-735]],over2:[[300,260,-560],[520,10,-760]],cutA:[[575,45,-765],[520,6,-765]],cutL:[[530,40,-850],[530,6,-760]],over:[[-380,1750,1500],[420,0,-520]],plan:[[600,4300,-300.1],[600,0,-300]],ramp:[[120,230,-160],[420,12,-560]],tie:[[1500,220,-1150],[1050,0,-790]],corbin:[[880,380,420],[650,0,-120]],cam:[[620,75,-930],[200,15,-700]]};
 function setView(v){if(!views[v])return;ride=null;setMode('orbit');document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('#rides button').forEach(b=>b.classList.remove('on'));C.position.set(...views[v][0]);ctl.target.set(...views[v][1]);ctl.update();}
 function setMode(m){mode=m;document.querySelectorAll('#roam button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));ctl.enabled=m==='orbit'&&!ride;document.getElementById('help').style.display=m==='orbit'?'none':'block';document.getElementById('pad').style.display=(m!=='orbit'&&matchMedia('(pointer:coarse)').matches)?'grid':'none';
  if(m!=='orbit'){ride=null;document.querySelectorAll('#rides button').forEach(b=>b.classList.remove('on'));const d=new V().subVectors(ctl.target,C.position);look.yaw=Math.atan2(d.x,-d.z);look.pitch=m==='walk'?-0.05:Math.max(-1.2,Math.atan2(d.y,Math.hypot(d.x,d.z)));if(m==='walk')C.position.y=surfY(C.position.x,C.position.z)+5.5;canvas.focus();}}

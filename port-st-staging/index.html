@@ -59,17 +59,23 @@ main{padding-block:18px 40px}
 .srow .n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--livery);color:#fff;font-weight:700;font-size:13px}
 .srow .t b{display:block;font-weight:700}
 .srow .t span{display:block;color:var(--ink-2);font-size:13.5px}
+.srow .t .chk{margin-top:4px;padding:4px 8px;border-left:3px solid var(--livery);background:#F1EEE3;color:var(--ink);font-size:13px}
 .srow .src{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--panel-2);border-radius:4px;padding:2px 8px;white-space:nowrap}
 .srow.today{box-shadow:inset 4px 0 0 var(--maroon)}
 .srow.today .n{background:var(--maroon)}
 .srow .t b .tdy{display:inline;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--maroon);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:40px minmax(0,1fr)}.srow .src{grid-column:2;justify-self:start}}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:40px minmax(0,1fr)}.srow .t .chk{margin-top:4px;padding:4px 8px;border-left:3px solid var(--livery);background:#F1EEE3;color:var(--ink);font-size:13px}
+.srow .src{grid-column:2;justify-self:start}}
 .box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
 .box h3{font-size:20px;font-weight:800;margin-bottom:8px}
 .box ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 table.sh{width:100%;border-collapse:collapse;font-size:14px}
 table.sh td{border-top:1px solid var(--rule);padding:7px 6px;vertical-align:top}
+.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+.dt th{background:var(--tan);text-align:left;padding:7px 8px;font-weight:700;white-space:nowrap}
+.dt td{border-top:1px solid var(--rule);padding:6px 8px;white-space:nowrap}
+.dt td:first-child{font-weight:700;color:var(--livery)}
 table.sh td:first-child{font-weight:700;white-space:nowrap;padding-right:12px;color:var(--livery)}
 .note{color:var(--ink-2);font-size:13px}
 footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padding-block:14px}
@@ -87,6 +93,7 @@ footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padd
     <button role="tab" data-t="model" aria-selected="true">3D model</button>
     <button role="tab" data-t="stages" aria-selected="false">Stages</button>
     <button role="tab" data-t="seq" aria-selected="false">Sequence</button>
+    <button role="tab" data-t="details" aria-selected="false">Engineering details</button>
     <button role="tab" data-t="sheets" aria-selected="false">Sheets &amp; notes</button>
   </nav></div></div>
 </header>
@@ -101,7 +108,7 @@ footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padd
   <section id="t-stages" hidden>
     <div class="cards">
       <article class="card"><div class="hd"><small>Stage 5.1</small><h3>South half</h3></div><div class="bd">
-        <ul><li>Traffic on the north half of Span 12 per MT167–MT173</li><li>Demolish the south half of Span 12 and the existing abutment</li><li>SOE sheeting, wale and tiebacks; excavate to subgrade</li><li>New south abutment on pipe piles</li><li>Bent 11 south rebuilt with Span 11 on shoring and jacks</li><li>Gravix Wall A west end, girders B12-6 to B12-11, deck</li></ul>
+        <ul><li>Traffic on the north half of Span 12 per MT167–MT173</li><li>Saw-cut and remove the south half of Span 12; dig out and demolish the old abutment</li><li>Drive the SOE sheeting, then excavate everything outside the sheeting</li><li>T-Wall A: leveling pad, Gravix units and 3/4 in. clean stone back up to grade</li><li>Inside the sheeting: tiebacks, excavate, piles, footing; abutment built up to tie into T-Wall A</li><li>Bent 11 south rebuilt with Span 11 on shoring and jacks; girders B12-6 to B12-11, deck</li><li>Grade and pave between Port St and Inner Port St</li></ul>
         <button class="btn" data-go="51">Open in model</button></div></article>
       <article class="card"><div class="hd"><small>Stage 5.2</small><h3>North half</h3></div><div class="bd">
         <ul><li>Traffic on the new south half, one lane each way behind TCB</li><li>Demolish the north half of Span 12 and the existing abutment</li><li>SOE sheeting with wale, tie rods and deadmen</li><li>North abutment, Bent 11 north (Span 11 on shoring and jacks)</li><li>Girders B12-1 to B12-5, deck closure, north parapet</li><li>Inner Port St graded for the tie-in</li></ul>
@@ -117,6 +124,19 @@ footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padd
       <div class="seg" id="seqSeg"><button data-s="51" aria-pressed="true">Stage 5.1</button><button data-s="52" aria-pressed="false">Stage 5.2</button></div></div>
     <div class="steps" id="steps"></div>
     <p class="note">Select a step to open it in the model.</p>
+  </section>
+
+  <section id="t-details" hidden>
+    <div class="seqhead"><h2>Engineering details</h2></div>
+    <p class="note" style="margin:-6px 0 12px">Values taken from the sheets listed. The model is for briefings: build from the current approved drawings and specs.</p>
+    <div class="box" style="margin-bottom:16px"><h3>Span 12 girders and bearings</h3><div style="overflow-x:auto"><table class="dt" id="dtGir"></table></div>
+      <p class="note">Bearings: B12-xW at Bent 11 (fixed), B12-xE at the east abutment (expansion), elastomeric (S053). 81'-3" CL bearing to CL bearing.</p></div>
+    <div class="two">
+      <div class="box"><h3>East abutment and Bent 11</h3><table class="sh" id="dtAb"></table></div>
+      <div class="box"><h3>Support of excavation</h3><table class="sh" id="dtSoe"></table></div>
+    </div>
+    <div class="box" style="margin-top:16px"><h3>T-Wall A (Gravix), CTS 1186</h3><div style="overflow-x:auto"><table class="dt" id="dtTw"></table></div>
+      <p class="note">Begins at Port St Sta 109+38.3 with a 12 ft return along the abutment, then straight 44 ft right of the baseline to End Wall A (wall Sta 2+94.2, Port St Sta 112+20.5). Leveling pad 0.67 ft below BW (EL 5.0 typ.). 3/4 in. clean stone fill with filter fabric against soil.</p></div>
   </section>
 
   <section id="t-sheets" hidden>
@@ -146,20 +166,28 @@ footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padd
 const V=document.getElementById('viewer');
 function press(seg,attr,val){document.querySelectorAll(seg+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===val)));}
 function showTab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
-  for(const s of ['model','stages','seq','sheets'])document.getElementById('t-'+s).hidden=(s!==t);window.scrollTo(0,0);}
+  for(const s of ['model','stages','seq','details','sheets'])document.getElementById('t-'+s).hidden=(s!==t);window.scrollTo(0,0);}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 
 function goStage(s,k){V.src='viewer.html?stage='+s+(k!=null?'&step='+k:'');}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{showTab('model');goStage(b.dataset.go);});
 let SEQ=null;
-fetch('seq.json?v=b20261211e').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');});
+
+function tbl(id,head,rows){const t=document.getElementById(id);t.innerHTML='';if(head){const tr=document.createElement('tr');head.forEach(c=>{const th=document.createElement('th');th.textContent=c;tr.append(th);});t.append(tr);}
+ rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(c=>{const td=document.createElement('td');td.textContent=c;tr.append(td);});t.append(tr);});}
+function renderDetails(){const D=SEQ.details;if(!D)return;
+ tbl('dtGir',['Girder','Section','Offset from BL','Stage','TOB at Bent 11','TOB at abutment','Bearings'],D.girders.map(g=>[g.id,g.sec,Math.abs(g.off).toFixed(2)+"' "+g.side,g.stage,'EL '+g.tobW.toFixed(2),'EL '+g.tobE.toFixed(2),g.id+'W fixed / '+g.id+'E exp.']));
+ tbl('dtAb',null,D.abut.map(a=>[a[0],a[1]+' ('+a[2]+')']));
+ tbl('dtSoe',null,D.soe.map(a=>[a[0],a[1]+' ('+a[2]+')']));
+ tbl('dtTw',['Columns','Wall Sta','Top of wall EL'],D.twall.map(w=>[w.cols,w.ws0+' to '+w.ws1,w.tw0.toFixed(1)+' to '+w.tw1.toFixed(1)]));}
+fetch('seq.json?v=b20261211h').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');renderDetails();});
 function renderSteps(s){press('#seqSeg','s',s);const box=document.getElementById('steps');box.innerHTML='';
   const today=SEQ.today?SEQ.today[s]:undefined;
   SEQ.steps[s].forEach((st,i)=>{const b=document.createElement('button');b.className='srow'+(i===today?' today':'');
     const n=document.createElement('span');n.className='n';n.textContent=i+1;
     const t=document.createElement('span');t.className='t';const tb=document.createElement('b');tb.textContent=st.t;
     if(i===today){const g=document.createElement('span');g.className='tdy';g.textContent='SITE TODAY';tb.appendChild(g);}
-    const td=document.createElement('span');td.textContent=st.d||'';t.append(tb,td);
+    const td=document.createElement('span');td.textContent=st.d||'';t.append(tb,td);if(st.chk){const ck=document.createElement('span');ck.className='chk';ck.textContent='Check: '+st.chk;t.append(ck);}
     b.append(n,t);
     if(st.src){const src=document.createElement('span');src.className='src';src.textContent=st.src;b.append(src);}
     b.onclick=()=>{showTab('model');goStage(s,i);};box.appendChild(b);});}
