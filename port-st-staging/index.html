@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Port Street Corridor – Staging Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --ground:#F5F1E6;--panel:#FFFFFF;--panel-2:#EDE4CB;--ink:#1D1D1B;--ink-2:#5E6058;--rule:#E0D7BE;
+  --livery:#003F23;--cream:#E6DCC0;--tan:#E6DCC0;--maroon:#6A0437;--brand:#003F23;--brand-ink:#FFFFFF;
+  --f:"Hanken Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:20}
+.logoband{background:var(--cream)}
+.logoband .wrap{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.logo{height:34px;width:auto;display:block}
+.wordmark{color:var(--livery);font-weight:800;letter-spacing:.1em;font-size:22px;line-height:1}
+.logoband .div{width:1px;align-self:stretch;background:#B8AB86}
+.logoband .t{line-height:1.15}
+.logoband .t b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.logoband .t span{font-size:13px;color:#5A5640;font-weight:500}
+.pill{font-size:11px;font-weight:800;letter-spacing:.08em;border-radius:4px;padding:2px 7px;background:var(--livery);color:var(--cream);margin-left:6px;vertical-align:3px}
+.livery{background:var(--livery);border-top:3px solid var(--livery);box-shadow:inset 0 2px 0 var(--cream),inset 0 -6px 0 var(--livery),inset 0 -8px 0 var(--cream)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{background:none;border:0;padding:12px 16px 16px;font-size:15px;font-weight:600;color:#C9D6CE;border-bottom:4px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--cream)}
+nav.tabs button:hover{color:#fff}
+main{padding-block:18px 40px}
+.mbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.mbar h2,.seqhead h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{border:0;background:none;padding:8px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--livery);color:#fff}
+.frame{position:relative;background:#cfd7d9;border:1px solid var(--rule);border-radius:10px;overflow:hidden;height:calc(100vh - 190px);min-height:520px}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hint{color:var(--ink-2);font-size:13px;margin:8px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card .hd{background:var(--tan);padding:14px 16px;border-bottom:3px solid var(--livery)}
+.card .hd small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--maroon)}
+.card .hd h3{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.card .bd{padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);padding:8px 14px;border-radius:6px;font-weight:600;font-size:14px;align-self:flex-start;margin-top:auto}
+.seqhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.steps{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
+.srow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 14px;border:0;border-top:1px solid var(--rule);text-align:left;background:var(--panel);width:100%}
+.srow:first-child{border-top:0}
+.srow:hover{background:#FBF8EF}
+.srow .n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--livery);color:#fff;font-weight:700;font-size:13px}
+.srow .t b{display:block;font-weight:700}
+.srow .t span{display:block;color:var(--ink-2);font-size:13.5px}
+.srow .src{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--panel-2);border-radius:4px;padding:2px 8px;white-space:nowrap}
+.srow.today{box-shadow:inset 4px 0 0 var(--maroon)}
+.srow.today .n{background:var(--maroon)}
+.srow .t b .tdy{display:inline;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--maroon);border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:40px minmax(0,1fr)}.srow .src{grid-column:2;justify-self:start}}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.box h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.box ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+table.sh{width:100%;border-collapse:collapse;font-size:14px}
+table.sh td{border-top:1px solid var(--rule);padding:7px 6px;vertical-align:top}
+table.sh td:first-child{font-weight:700;white-space:nowrap;padding-right:12px;color:var(--livery)}
+.note{color:var(--ink-2);font-size:13px}
+footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padding-block:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logoband"><div class="wrap">
+    <img class="logo" src="conti_logo.png" alt="Conti Civil">
+    <div class="div"></div>
+    <div class="t"><b>Port Street Corridor <span class="pill">STAGING</span></b><span>Port St Bridge Span 12 · East Abutment · Bent 11 · Corbin St Ramp</span></div>
+  </div></div>
+  <div class="livery"><div class="wrap"><nav class="tabs" role="tablist">
+    <button role="tab" data-t="model" aria-selected="true">3D model</button>
+    <button role="tab" data-t="stages" aria-selected="false">Stages</button>
+    <button role="tab" data-t="seq" aria-selected="false">Sequence</button>
+    <button role="tab" data-t="sheets" aria-selected="false">Sheets &amp; notes</button>
+  </nav></div></div>
+</header>
+
+<main class="wrap">
+  <section id="t-model">
+    
+    <div class="frame"><iframe id="viewer" src="viewer.html?stage=51" title="Port St staging 3D model" allow="fullscreen"></iframe></div>
+    <p class="hint">Drag to orbit, scroll to zoom. Use the panel on the left for stage, steps, section cuts, camera views and drive-throughs.</p>
+  </section>
+
+  <section id="t-stages" hidden>
+    <div class="cards">
+      <article class="card"><div class="hd"><small>Stage 5.1</small><h3>South half</h3></div><div class="bd">
+        <ul><li>Traffic on the north half of Span 12 per MT167–MT173</li><li>Demolish the south half of Span 12 and the existing abutment</li><li>SOE sheeting, wale and tiebacks; excavate to subgrade</li><li>New south abutment on pipe piles</li><li>Bent 11 south rebuilt with Span 11 on shoring and jacks</li><li>Gravix Wall A west end, girders B12-6 to B12-11, deck</li></ul>
+        <button class="btn" data-go="51">Open in model</button></div></article>
+      <article class="card"><div class="hd"><small>Stage 5.2</small><h3>North half</h3></div><div class="bd">
+        <ul><li>Traffic on the new south half, one lane each way behind TCB</li><li>Demolish the north half of Span 12 and the existing abutment</li><li>SOE sheeting with wale, tie rods and deadmen</li><li>North abutment, Bent 11 north (Span 11 on shoring and jacks)</li><li>Girders B12-1 to B12-5, deck closure, north parapet</li><li>Inner Port St graded for the tie-in</li></ul>
+        <button class="btn" data-go="52">Open in model</button></div></article>
+      <article class="card"><div class="hd"><small>Final</small><h3>Completed configuration</h3></div><div class="bd">
+        <ul><li>Port St striping per T102; east of the bridge per paving plan C303</li><li>Inner Port St ties into Port St EB</li><li>Outer Port St relocated</li><li>Sheeting cut at finished grade</li></ul>
+        <button class="btn" data-go="F">Open in model</button></div></article>
+    </div>
+  </section>
+
+  <section id="t-seq" hidden>
+    <div class="seqhead"><h2>Construction sequence</h2>
+      <div class="seg" id="seqSeg"><button data-s="51" aria-pressed="true">Stage 5.1</button><button data-s="52" aria-pressed="false">Stage 5.2</button></div></div>
+    <div class="steps" id="steps"></div>
+    <p class="note">Select a step to open it in the model.</p>
+  </section>
+
+  <section id="t-sheets" hidden>
+    <div class="two">
+      <div class="box"><h3>Sheets used</h3><table class="sh"><tbody>
+        <tr><td>MT167–MT173</td><td>Stage 5.1 maintenance of traffic</td></tr>
+        <tr><td>T102</td><td>Final striping, Port St</td></tr>
+        <tr><td>C303</td><td>Paving east of the bridge, Inner and Outer Port St</td></tr>
+        <tr><td>CTS 1131</td><td>Support of excavation, 5.1 and 5.2</td></tr>
+        <tr><td>CTS 1207</td><td>East abutment staging</td></tr>
+        <tr><td>CTS 1186</td><td>Gravix Wall A (RW2–RW4)</td></tr>
+        <tr><td>S-sheets</td><td>S008–S081: demolition, abutment, Bent 11, girders, deck</td></tr>
+      </tbody></table></div>
+      <div class="box"><h3>Read before use</h3>
+        <ul>
+          <li><b>Stage 5.2 traffic layout has no MOT sheet in the set.</b> It is laid out to tie Stage 5.1 to Final; confirm against the approved MOT.</li>
+          <li>Span 11 shoring towers and jacks are illustrative, not from a jacking submittal.</li>
+          <li>Equipment positions are illustrative.</li>
+          <li>Span 12 median is painted per T102 (the S068 median barrier is not shown).</li>
+        </ul></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Conti · Port Street Corridor Improvements · for crew briefings — check the current sheets before building.</div></footer>
+
+<script>
+const V=document.getElementById('viewer');
+function press(seg,attr,val){document.querySelectorAll(seg+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===val)));}
+function showTab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
+  for(const s of ['model','stages','seq','sheets'])document.getElementById('t-'+s).hidden=(s!==t);window.scrollTo(0,0);}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+function goStage(s,k){V.src='viewer.html?stage='+s+(k!=null?'&step='+k:'');}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{showTab('model');goStage(b.dataset.go);});
+let SEQ=null;
+fetch('seq.json?v=b20261211e').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');});
+function renderSteps(s){press('#seqSeg','s',s);const box=document.getElementById('steps');box.innerHTML='';
+  const today=SEQ.today?SEQ.today[s]:undefined;
+  SEQ.steps[s].forEach((st,i)=>{const b=document.createElement('button');b.className='srow'+(i===today?' today':'');
+    const n=document.createElement('span');n.className='n';n.textContent=i+1;
+    const t=document.createElement('span');t.className='t';const tb=document.createElement('b');tb.textContent=st.t;
+    if(i===today){const g=document.createElement('span');g.className='tdy';g.textContent='SITE TODAY';tb.appendChild(g);}
+    const td=document.createElement('span');td.textContent=st.d||'';t.append(tb,td);
+    b.append(n,t);
+    if(st.src){const src=document.createElement('span');src.className='src';src.textContent=st.src;b.append(src);}
+    b.onclick=()=>{showTab('model');goStage(s,i);};box.appendChild(b);});}
+document.querySelectorAll('#seqSeg button').forEach(b=>b.onclick=()=>renderSteps(b.dataset.s));
+</script>
+</body>
+</html>

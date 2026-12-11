@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Street Corridor – Corbin St Ramp staging model</title>
+<meta name="claude:search" content="Interactive 3D staging model of a bridge and ramp work zone built from contract drawings: Stage 5.1 maintenance of traffic with every drum, barrier, sign, barricade, message board and protection truck where the plans show it; a flagged Stage 5.2 sketch with traffic flipped; and the final striping, median barrier and guiderail. Orbit, drive the lanes, walk or fly, and click any device to identify it.">
+<!--
+  Embedding notes
+  - Self-contained: all data files are loaded by relative path from this folder.
+  - Theme with CSS variables on :root (or on the embedding page via the iframe's own CSS):
+      --accent, --panel, --ink, --muted, --line, --font
+  - URL options: ?stage=51|52|F  &view=over|plan|ramp|tie|corbin|cam  &ui=min (panel starts collapsed)
+  - From a parent page: iframe.contentWindow.postMessage({type:'stage', stage:'52'}, '*')
+                        iframe.contentWindow.postMessage({type:'view', view:'ramp'}, '*')
+-->
+<style>
+:root{
+  --accent:#003F23; --panel:rgba(255,255,255,.94); --ink:#1c2127; --muted:#5d6670; --line:#dde1e6;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cdd6de;color:var(--ink);font:14px/1.45 var(--font)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.panel{position:fixed;top:14px;left:14px;width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(20,30,40,.16);backdrop-filter:blur(8px)}
+.ph{display:flex;align-items:flex-start;gap:8px;padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.ph h1{font-size:15px;line-height:1.25;margin:0;font-weight:650;letter-spacing:-.005em;flex:1}
+.ph p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.sec{padding:10px 14px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+button{font:500 13px var(--font);min-height:32px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:#b9c0c8}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.stages button{border:0;border-radius:0;border-right:1px solid var(--line);min-height:36px;font-weight:600}
+.stages button:last-child{border-right:0}
+.stages button.on{background:var(--accent);color:#fff}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.chk label{display:flex;gap:7px;align-items:center;min-height:28px;cursor:pointer;font-size:13px}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.cnt{display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:12.5px}
+.cnt b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.note{font-size:12px;color:var(--muted);margin:0}
+.note+.note{margin-top:6px}
+.flag{display:none;margin:8px 0 0;padding:7px 9px;border-radius:6px;background:#fff4e8;border:1px solid #f1c59e;color:#7a3a0c;font-size:12px}
+#min{min-height:26px;padding:2px 8px;font-size:12px}
+#show{position:fixed;top:14px;left:14px;display:none;background:var(--panel);box-shadow:0 6px 20px rgba(20,30,40,.16)}
+#stagebar{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(20,30,40,.16)}
+#info{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:13px;display:none;box-shadow:0 6px 20px rgba(20,30,40,.16)}
+#info b{display:block;font-size:13.5px;font-weight:650;margin-bottom:1px}
+#status{position:fixed;right:14px;bottom:14px;max-width:min(420px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13px}
+#legend{position:fixed;right:14px;top:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;display:none;box-shadow:0 6px 20px rgba(20,30,40,.16)}
+#legend div{display:flex;align-items:center;gap:7px;margin:2px 0}
+#legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+#pad{position:fixed;right:14px;bottom:14px;display:none;grid-template-columns:repeat(3,48px);gap:6px}
+#pad button{min-height:48px;padding:0;font-size:18px;background:var(--panel)}
+#help{font-size:12px;color:var(--muted);margin:7px 0 0;display:none}
+#compass{position:fixed;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font:600 11px var(--font);color:var(--muted);box-shadow:0 4px 14px rgba(20,30,40,.14)}
+#compass span{position:absolute;top:3px;color:var(--accent)}
+.seqbar{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center}
+.seqbar input{width:100%;accent-color:var(--accent)}
+#sTitle{font-weight:650;font-size:14px;margin:8px 0 2px}
+.today{margin:6px 0 0;font-size:12px;color:#7a3a0c}
+.today.now{font-weight:600}
+@media(max-width:640px){.panel{top:auto;bottom:10px;left:10px;max-height:48vh}#show{top:auto;bottom:12px}#info{bottom:auto;top:10px}#legend{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D model of the Port Street bridge, Corbin St ramp and work zone"></canvas>
+
+<div class="panel" id="panel">
+ <div class="ph"><div><h1>Port Street Corridor<br>Corbin St Ramp &amp; Port St Bridge</h1><p id="sub">Stage 5.1 maintenance of traffic</p></div><button id="min" aria-label="Collapse panel">Hide</button></div>
+ <div class="sec">
+  <div class="lbl">Stage</div>
+  <div class="stages" id="stages" role="group" aria-label="Stage"><button data-s="51" class="on">Stage 5.1</button><button data-s="52">Stage 5.2</button><button data-s="F">Final</button></div>
+  <p class="flag" id="flag"></p>
+ </div>
+ <div class="sec" id="seqSec">
+  <div class="lbl">Construction sequence <span id="stepN" style="float:right;text-transform:none;letter-spacing:0"></span></div>
+  <div class="seqbar"><button id="sPrev" aria-label="Previous step">◀</button><input type="range" id="sRange" min="0" max="10" value="0" aria-label="Step"><button id="sNext" aria-label="Next step">▶</button><button id="sPlay">Play</button></div>
+  <div id="sTitle"></div><p class="note" id="sDesc"></p><p class="note" id="sSrc"></p><p class="today" id="sToday"></p>
+  <div class="chk" style="margin-top:6px"><label><input type="checkbox" id="tGhost">Ghost next step</label><label><input type="checkbox" id="tFollow" checked>Follow the work</label></div>
+  <div class="lbl" style="margin-top:8px">Section cut</div>
+  <div class="seg" id="cut"><button data-c="off" class="on">Off</button><button data-c="across">Across</button><button data-c="along">Along</button></div>
+  <input type="range" id="cutPos" style="display:none;width:100%;margin-top:6px" aria-label="Cut position"><p class="note"><span id="cutLbl"></span> <b id="cutVal"></b></p>
+ </div>
+ <div class="sec">
+  <div class="lbl">Camera</div>
+  <div class="seg" id="views"><button data-v="over" class="on">Overview</button><button data-v="plan">Plan</button><button data-v="ramp">Ramp</button><button data-v="tie">Port St / RR</button><button data-v="corbin">Corbin St</button><button data-v="cam">EarthCam view</button></div>
+ </div>
+ <div class="sec">
+  <div class="lbl">Drive / walk</div>
+  <div class="seg" id="rides"><button data-r="eb">Port St EB</button><button data-r="wb">Port St WB</button><button data-r="ramp">Off the bridge, down the ramp</button></div>
+  <div class="seg" id="roam" style="margin-top:6px"><button data-m="orbit" class="on">Orbit</button><button data-m="walk">Walk</button><button data-m="fly">Fly</button></div>
+  <p id="help">W A S D or arrow keys to move, drag to look, Q / E down and up, Shift for speed. On a touch screen use the pad.</p>
+ </div>
+ <div class="sec">
+  <div class="lbl">Show</div>
+  <div class="chk">
+   <label><input type="checkbox" id="tBrief">Crew briefing marks</label>
+   <label><input type="checkbox" id="tLab" checked>Street names</label>
+   <label><input type="checkbox" id="tCars" checked>Traffic</label>
+   <label><input type="checkbox" id="tCtx" checked>Surroundings</label>
+  </div>
+  <p class="note" style="margin-top:6px">Briefing marks shade closed lanes and work areas and float arrows over the open lanes.</p>
+ </div>
+ <div class="sec">
+  <div class="lbl" id="cntT">In this stage</div>
+  <div class="cnt" id="counts"></div>
+ </div>
+ <div class="sec" id="notes"></div>
+</div>
+<button id="show">Show panel</button>
+<div id="legend"><div><i style="background:rgba(255,170,0,.6)"></i>Lane closed (stipple on plans)</div><div><i style="background:rgba(235,80,30,.75)"></i>Work area (hatch on plans)</div><div><i style="background:#28b4c8"></i>Open lane, direction of travel</div></div>
+<div id="info" role="status"></div>
+<div id="status" role="status">Loading 3D engine…</div>
+<div id="compass" title="North"><span>N</span>▲</div>
+<div id="pad"><span></span><button data-k="f" aria-label="Forward">▲</button><button data-k="u" aria-label="Up">⤒</button><button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button><span></span><span></span><button data-k="d" aria-label="Down">⤓</button></div>
+
+<script>
+{
+const st=document.getElementById('status');let started=false;
+const say=t=>{st.style.display='block';st.textContent=t;};
+window.addEventListener('error',e=>{const m=e.message||'';if(started&&/^Script error/i.test(m))return;say('Something went wrong: '+m+(e.filename?' ('+e.filename.split('/').slice(-1)[0]+':'+e.lineno+')':'')+'.');});
+const srcs=[['lib/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'],
+ ['lib/OrbitControls.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js','https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js']];
+function load(list,ok,fail){if(!list.length)return fail();const sc=document.createElement('script');sc.crossOrigin='anonymous';sc.src=list[0];sc.onload=ok;sc.onerror=()=>{sc.remove();load(list.slice(1),ok,fail)};document.head.appendChild(sc);}
+load(srcs[0],()=>load(srcs[1],()=>{say('Loading site data…');(function w(n){return typeof window.startScene==='function'?window.startScene():new Promise(r=>setTimeout(r,50)).then(()=>n>0?w(n-1):Promise.reject(new Error('the page script did not finish loading — reload the page')));})(400).then(()=>{started=true;st.style.display='none';}).catch(e=>{console.log(e);say('Could not start the 3D view: '+(e&&e.message||e)+'. If it mentions WebGL, open the page in its own Chrome or Edge tab.');});},()=>say('The 3D controls library could not load. Check the connection and reload.')),()=>say('The 3D library (three.js) could not load. Check the connection and reload.'));
+}
+</script>
+<script>
+window.startScene=async function(){
+const T=THREE,V=T.Vector3,canvas=document.getElementById('c');
+const q=new URLSearchParams(location.search);
+// ---------------------------------------------------------------- renderer
+const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const glErr=[];const oe=console.error.bind(console);
+const showErr=t=>{const s=document.getElementById('status');s.style.display='block';s.textContent=t;};
+console.error=(...a)=>{oe(...a);const m=a.map(String).join(' ');if(/THREE|WebGL|shader|program/i.test(m)){glErr.push(m);showErr('3D render error: '+m.slice(0,300));}};
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();showErr('The graphics card dropped the 3D view (WebGL context lost). Reload the page.');});
+const S=new T.Scene();
+const C=new T.PerspectiveCamera(45,1,2,40000);
+const ctl=new T.OrbitControls(C,canvas);ctl.enableDamping=true;ctl.dampingFactor=0.08;ctl.maxPolarAngle=Math.PI*0.492;ctl.maxDistance=9000;ctl.minDistance=6;ctl.screenSpacePanning=false;
+const lin=h=>new T.Color(h).convertSRGBToLinear();
+// ---------------------------------------------------------------- sky, fog, light
+const HAZE=0xd5dde4;
+S.fog=new T.FogExp2(lin(HAZE),0.000105);
+const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:lin(0x6f9cc9)},mid:{value:lin(0xb7cde0)},bot:{value:lin(HAZE)}},
+ vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.0?mix(mid,top,pow(clamp(h*1.6,0.0,1.0),0.75)):bot;c=mix(bot,c,smoothstep(-0.02,0.12,h));gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'});
+const sky=new T.Mesh(new T.SphereGeometry(30000,32,16),skyMat);sky.renderOrder=-1;S.add(sky);
+if(q.get('env')!=='0'){ // image-based light from the sky gradient
+ const pm=new T.PMREMGenerator(R);const es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(50,32,16),skyMat.clone()));
+ const g=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshBasicMaterial({color:lin(0x7d7563)}));g.rotation.x=-Math.PI/2;g.position.y=-2;g.scale.set(0.2,0.2,0.2);es.add(g);
+ S.environment=pm.fromScene(es,0.02).texture;pm.dispose();}
+const hemi=new T.HemisphereLight(lin(0xe8eef5),lin(0x7a6f5c),0.35);S.add(hemi);
+const sun=new T.DirectionalLight(lin(0xfff1dc),2.6);const SUN=new V(-0.55,0.9,0.45).normalize();
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.6;
+const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
+S.add(sun);S.add(sun.target);
+// ---------------------------------------------------------------- data
+const BV='b20261211e';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
+const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
+const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
+const std=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:lin(c),roughness:0.85,metalness:0},o));
+function canvasTex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);return t;}
+function noiseFill(x,w,h,base,amp,seed=1){let s=seed;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;x.fillStyle=base;x.fillRect(0,0,w,h);const d=x.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-0.5)*amp;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}x.putImageData(d,0,0);
+ for(let k=0;k<26;k++){x.fillStyle=`rgba(${rnd()<0.5?'60,58,52':'255,255,250'},${0.03+rnd()*0.04})`;x.beginPath();x.ellipse(rnd()*w,rnd()*h,8+rnd()*w*0.25,5+rnd()*h*0.18,rnd()*3,0,7);x.fill();}}
+const RW=T.RepeatWrapping;
+const concT=canvasTex(256,256,(x,w,h)=>noiseFill(x,w,h,'#bdb9b0',22,3),{wrapS:RW,wrapT:RW});
+const precT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#c9c5bb',16,5);},{wrapS:RW,wrapT:RW});
+const concM=std(0xffffff,{map:concT,roughness:0.9});
+const precM=std(0xffffff,{map:precT,roughness:0.88});
+const W3=(x,h,y)=>new V(x,h,-y);
+// ---------------------------------------------------------------- ground
+const [X0,X1,Y0,Y1]=tx.extent,TS=tx.tileSize;
+const outerT=canvasTex(512,512,(x,w,h)=>{let sd=9;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;x.fillStyle='#8f8a72';x.fillRect(0,0,w,h);const d=x.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(rnd()-0.5)*16;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}x.putImageData(d,0,0);},{wrapS:RW,wrapT:RW,repeat:new T.Vector2(220,220)});
+const outer=new T.Mesh(new T.PlaneGeometry(48000,48000),std(0xffffff,{map:outerT,roughness:1}));outer.rotation.x=-Math.PI/2;outer.position.y=-1.5;outer.receiveShadow=true;S.add(outer);
+const groundM=std(0xffffff,{roughness:0.96});
+const ground=new T.Mesh(new T.PlaneGeometry(X1-X0,Y1-Y0),groundM);ground.rotation.x=-Math.PI/2;ground.position.set((X0+X1)/2,-0.5,-(Y0+Y1)/2);ground.receiveShadow=true;S.add(ground);
+const hlM=new T.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const hl=new T.Mesh(new T.PlaneGeometry(X1-X0,Y1-Y0),hlM);hl.rotation.x=-Math.PI/2;hl.position.set((X0+X1)/2,0.25,-(Y0+Y1)/2);hl.visible=false;hl.renderOrder=2;S.add(hl);
+const tileGeo=new T.PlaneGeometry(TS,TS);
+const tileMeshes={};// key x0_y1 -> mesh
+// Stage 5.2 / Final: the 5.1 work area east of the abutment is regraded to the approach profile and paved
+function liftH(x,y){if(x<LF.x0||x>LF.x0+LF.dx*(LF.hE.length-1))return 0;const f=(x-LF.x0)/LF.dx,i=Math.min(LF.hE.length-2,Math.floor(f)),u=f-i,I=a=>a[i]+(a[i+1]-a[i])*u;
+ const hE=I(LF.hE),yS=I(LF.yS),yc=I(LF.yc);if(hE<=0)return 0;let h;if(y>=yS)h=hE-0.6;else if(y>=yc)h=hE;else h=Math.max(0,hE-(yc-y)/8);
+ if(y<yS){const t=Math.min(1,Math.max(0,(x-826)/20));h*=t*t*(3-2*t);}if(LF.yN){const yN=I(LF.yN);if(y>yN)h-=(y-yN)/2;}return Math.max(0,h);}
+let liftOn=false;const liftTiles=[];
+function liftGeo(t){const g=new T.PlaneGeometry(TS,TS,128,128);g.userData.t=t;liftTiles.push(g);setLiftGeo(g);return g;}
+function setLiftGeo(g){const t=g.userData.t,p=g.attributes.position,cx=t.x0+TS/2,cy=t.y1-TS/2;for(let k=0;k<p.count;k++)p.setZ(k,liftOn?liftH(cx+p.getX(k),cy+p.getY(k)):0);p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
+function setLift(on){if(on===liftOn)return;liftOn=on;liftTiles.forEach(setLiftGeo);}
+function tileFor(t){const k=t.x0+'_'+t.y1;if(!tileMeshes[k]){const lifts=t.x0<LF.x0+LF.dx*LF.hE.length&&t.x0+TS>LF.x0&&t.y1>600&&t.y1-TS<900;const m=new T.Mesh(lifts?liftGeo(t):tileGeo,holePatch(std(0xffffff,{roughness:0.96,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})));m.rotation.x=-Math.PI/2;m.position.set(t.x0+TS/2,0,-(t.y1-TS/2));m.visible=false;m.receiveShadow=true;S.add(m);tileMeshes[k]={m,f:null,state:0};}return tileMeshes[k];}
+const texCache=new Map();
+function updTiles(){const p=C.position,tg=ctl.target;const fx=(p.x+tg.x)/2,fz=(p.z+tg.z)/2;const rad=Math.min(1700,320+Math.max(0,p.y)*1.4);
+ for(const t of tx.stages[stage].tiles){const tm=tileFor(t);const cx=t.x0+TS/2,cz=-(t.y1-TS/2);const d=Math.hypot(cx-fx,cz-fz)-TS*0.7;const want=d<rad&&p.y<2600;
+  if(tm.f!==t.f&&tm.state===2){tm.state=0;tm.m.visible=false;}
+  if(want&&tm.state===0){tm.state=1;tm.f=t.f;const f=t.f;(texCache.has(f)?Promise.resolve(texCache.get(f)):tex(f)).then(tt=>{if(!tt||tm.f!==f){tm.state=0;return;}texCache.set(f,tt);tm.m.material.map=tt;tm.m.material.needsUpdate=true;tm.m.visible=true;tm.state=2;});}
+  else if(!want&&tm.state===2&&d>rad+700){tm.m.visible=false;tm.state=0;tm.f=null;}}
+ if(texCache.size>60){const used=new Set(Object.values(tileMeshes).map(t=>t.f));for(const [f,tt] of texCache)if(!used.has(f)){tt.dispose();texCache.delete(f);if(texCache.size<=40)break;}}}
+// ---------------------------------------------------------------- structure
+const dtx=tx.deckTex;
+function meshFrom(g,mat,uv,parent=S){const b=new T.BufferGeometry();const v=g.v.map((c,k)=>k%3===2?-c:c);b.setAttribute('position',new T.Float32BufferAttribute(v,3));
+ const u=[];for(let k=0;k<g.v.length;k+=3){if(uv==='deck')u.push((g.v[k]-dtx.x0)/(dtx.x1-dtx.x0),(g.v[k+2]-dtx.y0)/(dtx.y1-dtx.y0));else u.push((g.v[k]-g.v[k+2])/12,g.v[k+1]/12);}
+ b.setAttribute('uv',new T.Float32BufferAttribute(u,2));b.setIndex(g.i);b.computeVertexNormals();const m=new T.Mesh(b,mat);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+const deckM=std(0xffffff,{roughness:0.92});
+// one structure per stage: Stage 5.1 has the south half of the bridge over Outer Port St removed, Stage 5.2 the north half
+const botM=std(0xa9a59c,{map:concT,roughness:0.95,side:T.DoubleSide}),fasM=std(0xffffff,{map:concT,roughness:0.9,side:T.DoubleSide}),fillM=std(0xffffff,{map:precT,roughness:0.88,side:T.DoubleSide});
+const pick=[];const steelM=std(0x5e6266,{roughness:0.5,metalness:0.5});
+// ---------------------------------------------------------------- excavation holes (ground, fill and deck surfaces are cut where a pit is open)
+const HOLEMAX=16;const holeU={uHA:{value:Array.from({length:HOLEMAX},()=>new T.Vector2())},uHB:{value:Array.from({length:HOLEMAX},()=>new T.Vector2())},uNA:{value:0},uNB:{value:0}};
+function holePatch(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,holeU);
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vWP;uniform vec2 uHA[${HOLEMAX}];uniform vec2 uHB[${HOLEMAX}];uniform int uNA;uniform int uNB;
+bool inPoly(vec2 p,vec2 P[${HOLEMAX}],int n){bool c=false;for(int i=0;i<${HOLEMAX};i++){if(i>=n)break;int j=i==0?n-1:i-1;vec2 a=P[i];vec2 b;for(int k=0;k<${HOLEMAX};k++){if(k==j){b=P[k];}}
+ if(((a.y>p.y)!=(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))c=!c;}return c;}`).replace('void main() {','void main() {\nif((uNA>2&&inPoly(vWP.xz,uHA,uNA))||(uNB>2&&inPoly(vWP.xz,uHB,uNB)))discard;');};
+ m.customProgramCacheKey=()=>'hole';return m;}
+function setHoles(list){[['uHA','uNA'],['uHB','uNB']].forEach(([pa,na],i)=>{const p=list[i]||[];holeU[na].value=p.length;p.slice(0,HOLEMAX).forEach((q,k)=>holeU[pa].value[k].set(q[0],-q[1]));});}
+[deckM,botM,fasM,fillM,concM,groundM,outer.material].forEach(holePatch);
+const structs={};
+{const grp=new T.Group();S.add(grp);
+ const dk=meshFrom(geo.top,deckM,'deck',grp);
+ const hg=dk.geometry.clone();const p=hg.attributes.position,u=[];for(let i=0;i<p.count;i++)u.push((p.getX(i)-X0)/(X1-X0),(-p.getZ(i)-Y0)/(Y1-Y0));hg.setAttribute('uv',new T.Float32BufferAttribute(u,2));
+ const hm=new T.Mesh(hg,hlM);hm.renderOrder=2;hm.visible=false;grp.add(hm);
+ meshFrom(geo.bot,botM,'w',grp);meshFrom(geo.par,concM,'w',grp);if(geo.parS&&geo.parS.i.length)window.__parS=meshFrom(geo.parS,concM,'w',grp);meshFrom(geo.fas,fasM,'w',grp);meshFrom(geo.fill,fillM,'w',grp);if(geo.slope&&geo.slope.i.length){const gT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#7d8f55',34,41);});gT.wrapS=gT.wrapT=T.RepeatWrapping;const slM=new T.MeshStandardMaterial({map:gT,roughness:1,side:T.DoubleSide});const sg=new T.BufferGeometry();const sv=geo.slope.v;sg.setAttribute('position',new T.Float32BufferAttribute(sv,3));const su=[];for(let i=0;i<sv.length;i+=3)su.push(sv[i]/24,sv[i+2]/24);sg.setAttribute('uv',new T.Float32BufferAttribute(su,2));sg.setIndex(geo.slope.i);sg.computeVertexNormals();const sm=new T.Mesh(sg,slM);sm.receiveShadow=true;sm.castShadow=false;grp.add(sm);}
+ structs.F=structs['51']=structs['52']={grp,deck:dk,hl:hm};}
+let deck=structs.F.deck,deckHL=structs.F.hl;
+// ---------------------------------------------------------------- construction sequence (structure.py -> seq.json)
+const SQ={};
+{const soilT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#6e5841',46,21);for(let k=0;k<500;k++){x.fillStyle=`rgba(${Math.random()<.5?'40,30,20':'150,130,100'},${.1+Math.random()*.2})`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*3);}},{wrapS:RW,wrapT:RW});
+ const stoneT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#8d8a84',30,23);for(let k=0;k<2600;k++){const g=90+Math.random()*90;x.fillStyle=`rgb(${g},${g-3},${g-8})`;x.beginPath();x.arc(Math.random()*w,Math.random()*h,1+Math.random()*2.2,0,7);x.fill();}},{wrapS:RW,wrapT:RW});
+ const sspT=canvasTex(128,128,(x,w,h)=>{noiseFill(x,w,h,'#6b4a33',36,31);for(let k=0;k<260;k++){x.fillStyle=`rgba(${110+Math.random()*80},${55+Math.random()*30},${20+Math.random()*20},${.15+Math.random()*.3})`;x.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*10,1+Math.random()*4);}},{wrapS:RW,wrapT:RW});
+ const woodT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#c49a5e',20,37);for(let i=0;i<h;i+=64){x.fillStyle='rgba(60,40,20,.35)';x.fillRect(0,i,w,2);}for(let i=0;i<w;i+=128){x.fillStyle='rgba(60,40,20,.3)';x.fillRect(i,0,2,h);}},{wrapS:RW,wrapT:RW});
+ const asphT=canvasTex(256,256,(x,w,h)=>noiseFill(x,w,h,'#47494c',24,41),{wrapS:RW,wrapT:RW});
+ const gxT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#cfcac0',14,43);},{wrapS:RW,wrapT:RW});
+ SQ.mats={conc_new:std(0xffffff,{map:concT,roughness:0.88,color:lin(0xe2ded6)}),conc_old:std(0xffffff,{map:concT,roughness:0.95,color:lin(0x9c968a)}),
+  steel_new:std(0x76828c,{roughness:0.42,metalness:0.55}),steel_old:std(0x6a5646,{roughness:0.7,metalness:0.35}),pile:std(0x3f4448,{roughness:0.45,metalness:0.65}),
+  rebar:std(0x8a5532,{roughness:0.6,metalness:0.4}),form:std(0xffffff,{map:woodT,roughness:0.8}),sip:std(0xb4bbc0,{roughness:0.35,metalness:0.7}),
+  lean:std(0xb6b1a6,{map:concT,roughness:0.95}),soil:std(0xffffff,{map:soilT,roughness:1,side:T.DoubleSide}),ssp:std(0xffffff,{map:sspT,roughness:0.62,metalness:0.45,side:T.DoubleSide}),
+  handrail:std(0xe9b923,{roughness:0.45,metalness:0.2}),shoring:std(0x2f6fb0,{roughness:0.5,metalness:0.4}),timber:std(0x7a5a3a,{roughness:0.95}),tendon:std(0xd2762a,{roughness:0.5,metalness:0.3}),gravix:std(0xffffff,{map:gxT,roughness:0.85,color:lin(0xbdb8ae)}),
+  stone:std(0xffffff,{map:stoneT,roughness:1}),crib:std(0xa49e90,{map:concT,roughness:0.95}),asphalt:std(0xffffff,{map:asphT,roughness:0.95}),
+  bearing:std(0x26282a,{roughness:0.8}),decktop:deckM};
+ SQ.ghost=new T.MeshBasicMaterial({color:lin(0xd9622b),transparent:true,opacity:0.22,depthWrite:false});
+ SQ.ghostEdge=new T.LineBasicMaterial({color:lin(0xd9622b),transparent:true,opacity:0.55});
+ const SI={'0':0,'51':1,'52':2,'F':3};SQ.SI=SI;SQ.items=[];
+ for(const e of seq.el){const g=new T.BufferGeometry();const v=e.g.v;const pos=new Float32Array(v.length);for(let i=0;i<v.length;i+=3){pos[i]=v[i];pos[i+1]=v[i+2];pos[i+2]=-v[i+1];}
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(e.g.i);let gg=g.toNonIndexed();gg.computeVertexNormals();
+  const P_=gg.attributes.position,Nn=gg.attributes.normal,uv=new Float32Array(P_.count*2);
+  for(let i=0;i<P_.count;i+=3){const nx=Math.abs(Nn.getX(i)),ny=Math.abs(Nn.getY(i)),nz=Math.abs(Nn.getZ(i));
+   for(let k=i;k<i+3;k++){const x=P_.getX(k),y=P_.getY(k),z=P_.getZ(k);let a,b;if(e.m==='decktop'){a=(x-dtx.x0)/(dtx.x1-dtx.x0);b=(-z-dtx.y0)/(dtx.y1-dtx.y0);}else if(ny>=nx&&ny>=nz){a=x/14;b=z/14;}else if(nx>=nz){a=z/10;b=y/10;}else{a=x/10;b=y/10;}uv[k*2]=a;uv[k*2+1]=b;}}
+  gg.setAttribute('uv',new T.BufferAttribute(uv,2));
+  const mat=SQ.mats[e.m]||SQ.mats.conc_new;const mesh=new T.Mesh(gg,mat);mesh.castShadow=!['soil','decktop','asphalt','stone'].includes(e.m);mesh.receiveShadow=true;mesh.visible=false;S.add(mesh);
+  const gh=new T.Mesh(gg,SQ.ghost);gh.visible=false;gh.renderOrder=5;S.add(gh);
+  const born=[SI[e.s],e.k],gone=e.x?[SI[e.x[0]],e.x[1]]:null;
+  const it={e,mesh,gh,born,gone,dropFrom:(['steel_new','form','sip','rebar','bearing','pile'].includes(e.m)||/_floor|_soil|excav/i.test(e.id))?1:-1,h:Math.max(2,(()=>{gg.computeBoundingBox();return gg.boundingBox.max.y-gg.boundingBox.min.y;})())};SQ.items.push(it);
+  addPick(mesh,()=>[e.l,(e.n?e.n+' ':'')+(e.src?'Source: '+e.src+'.':'')+(e.f?' Shown approximately - check the flagged item before building to it.':'')]);}
+}
+// ---------------------------------------------------------------- equipment (illustrative, shown on the steps where it works)
+const EQ=[];
+{const yel=std(0xe6ac1c,{roughness:0.5,metalness:0.25}),blk=std(0x232527,{roughness:0.8}),glass=std(0x24303a,{roughness:0.15,metalness:0.7}),stl=std(0x8a9096,{roughness:0.5,metalness:0.6}),red=std(0xb8322a,{roughness:0.5,metalness:0.3}),wht=std(0xe9e9e6,{roughness:0.5,metalness:0.2}),gry=std(0x5c6166,{roughness:0.6,metalness:0.4});
+ const B=(g,w,h,d,m,x,y,z,ry=0,rz=0)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.set(0,ry,rz);q.castShadow=true;q.receiveShadow=true;g.add(q);return q;};
+ const Cy=(g,r,h,m,x,y,z)=>{const q=new T.Mesh(new T.CylinderGeometry(r,r,h,14),m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q;};
+ function tracks(g,L,Wd,m=blk){B(g,L,2.6,2.3,m,0,1.3,-Wd/2);B(g,L,2.6,2.3,m,0,1.3,Wd/2);B(g,L*0.75,1.4,Wd-1,m,0,2.6,0);}
+ function lattice(len,w,m){const g=new T.Group();const n=Math.max(4,Math.round(len/6));for(const sy of[-1,1])for(const sz of[-1,1])B(g,len,0.35,0.35,m,len/2,sy*w/2,sz*w/2);
+  for(let i=0;i<n;i++){const x=(i+0.5)*len/n;const d=new T.Mesh(new T.BoxGeometry(0.2,w*1.3,0.2),m);d.position.set(x,0,w/2);d.rotation.z=0.75*(i%2?1:-1);g.add(d);const d2=d.clone();d2.position.z=-w/2;g.add(d2);const d3=new T.Mesh(new T.BoxGeometry(0.2,0.2,w*1.3),m);d3.position.set(x,w/2,0);d3.rotation.y=0.75*(i%2?1:-1);g.add(d3);}
+  return g;}
+ const MK={
+  excavator(){const g=new T.Group();tracks(g,15,9.5);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,11.5,3.4,9.2,yel,-1.3,1.9,0);B(h,4.2,4.6,3.6,glass,3.4,5.7,-2.6);B(h,4.3,0.3,3.8,yel,3.4,8.1,-2.6);B(h,3.8,2.6,8.8,gry,-6.6,2.1,0);
+   const boom=B(h,17,1.9,1.7,yel,9.5,8.2,0.6,0,0.45);const st=B(h,11,1.3,1.3,yel,19.2,6.2,0.6,0,-1.2);B(h,3.2,2.8,4.2,stl,20.8,1.3,0.6);return g;},
+  dump(){const g=new T.Group();B(g,8,5,8.3,wht,12,4.6,0);B(g,2,2.4,7.6,glass,15.5,6,0);B(g,22,1,7,blk,3,1.8,0);B(g,16,5.4,8,red,0,5.2,0);for(const x of[-5,-1,13])for(const z of[-3.6,3.6])Cy(g,1.8,1.4,blk,x,1.8,z).rotation.x=Math.PI/2;return g;},
+  pilerig(){const g=new T.Group();tracks(g,17,11);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,13,4,9,red,-1,2,0);B(h,4,4.6,3.6,glass,3.5,6,-2.8);B(h,4,3,8.6,gry,-7.5,2,0);
+   const lead=new T.Group();lead.position.set(8,0,0);lead.rotation.z=-0.24;h.add(lead);B(lead,1.4,72,1.4,red,0,36,0);B(lead,2.4,9,2.4,gry,0,58,0);Cy(lead,0.67,40,stl,0,30,1.8);
+   B(h,1,26,1,stl,3.5,14,0,0,-0.3);return g;},
+  drill(){const g=new T.Group();tracks(g,15,10);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,11,4,8.6,yel,-1,2,0);B(h,4,4.6,3.6,glass,3.5,6,-2.6);
+   const m=new T.Group();m.position.set(7,0,0);h.add(m);B(m,1.6,55,1.6,yel,0,27.5,0);Cy(m,0.5,40,stl,1.2,24,0);Cy(m,1.8,4,gry,1.2,4,0);return g;},
+  telehandler(){const g=new T.Group();B(g,16,3.5,7.5,yel,0,3.2,0);B(g,4,4.5,3.4,glass,-1,6.5,-1.8);for(const x of[-5.5,5.5])for(const z of[-3.6,3.6])Cy(g,1.9,1.5,blk,x,1.9,z).rotation.x=Math.PI/2;B(g,24,1.8,1.8,yel,9,9,1.2,0,0.45);return g;},
+  pump(aim){const g=new T.Group();B(g,9,5.2,8.3,wht,14,4.8,0);B(g,2,2.4,7.6,glass,17.6,6.2,0);B(g,30,1.2,7.6,blk,3,1.9,0);B(g,22,3,7,gry,0,4,0);
+   for(const x of[-8,-4,10,14])for(const z of[-3.6,3.6])Cy(g,1.8,1.4,blk,x,1.8,z).rotation.x=Math.PI/2;
+   const turret=new T.Group();turret.position.set(-5,6,0);g.add(turret);g.userData.turret=turret;return g;},
+  crane(){const g=new T.Group();tracks(g,26,19);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,18,6.5,12,red,-3,3.3,0);B(h,5,6,4,glass,6,5.5,-5);B(h,6,6,11,gry,-12.5,3,0);
+   const boom=lattice(110,4.5,stl);boom.position.set(5,5,0);h.add(boom);g.userData.boom=boom;g.userData.head=h;return g;}};
+ for(const e of seq.equip){const mk=MK[e.t];if(!mk)continue;const g=mk();const yaw=e.yaw*Math.PI/180;
+  g.position.set(e.p[0],e.p[2],-e.p[1]);
+  if(e.aim){const dx=e.aim[0]-e.p[0],dy=e.aim[1]-e.p[1];const ang=Math.atan2(dy,dx);
+   if(e.t==='crane'){g.rotation.y=ang;const d=Math.hypot(dx,dy)-5;const hgt=e.aim[2]+25-(e.p[2]+8.4);const L=110;const a=Math.acos(Math.min(0.98,Math.max(0.2,d/L)));g.userData.boom.rotation.z=a;
+    const tip=new V(5+L*Math.cos(a),5+L*Math.sin(a),0);const line=new T.Mesh(new T.CylinderGeometry(0.08,0.08,1,4),stl);const top=tip.y+3.4,bot=e.aim[2]-e.p[2]+6;line.scale.y=Math.max(1,top-bot);line.position.set(tip.x,(top+bot)/2,0);g.add(line);
+    const hk=new T.Mesh(new T.BoxGeometry(1.6,2.4,1.2),yel);hk.position.set(tip.x,bot,0);g.add(hk);}
+   else if(e.t==='pump'){g.rotation.y=0;g.rotation.y=yaw;const t=g.userData.turret;const rel=ang-yaw;t.rotation.y=rel;const d=Math.max(20,Math.hypot(dx,dy)-2);const hz=e.aim[2]-e.p[2]-6;
+    const s1=new T.Group();t.add(s1);const a1=0.9;s1.rotation.z=a1;B(s1,36,1.3,1.3,gry,18,0,0);const s2=new T.Group();s2.position.set(36,0,0);s1.add(s2);
+    const p1=new V(36*Math.cos(a1),36*Math.sin(a1),0);const rem=new V(d,hz+6,0).sub(p1);const a2=Math.atan2(rem.y,rem.x)-a1;s2.rotation.z=a2;const L2=rem.length();B(s2,L2,1.0,1.0,gry,L2/2,0,0);
+    const hose=new T.Mesh(new T.CylinderGeometry(0.4,0.4,6,8),blk);hose.position.set(L2,-3,0);s2.add(hose);}}
+  else g.rotation.y=yaw;
+  g.visible=false;S.add(g);addPick(g.children[0]||g,()=>[e.n||'Equipment','Illustrative - placed to show the operation, not from a lift plan or site logistics plan.']);
+  EQ.push({e,g,born:[SQ.SI[e.s],e.k[0]],gone:[SQ.SI[e.s],e.k[1]]});}
+}
+const cmpSK=(a,b)=>a[0]!==b[0]?a[0]-b[0]:a[1]-b[1];
+let seqNow=[1,0],anim=[];
+function fadeIt(it,mode){if(!it.fmat){it.fmat=it.mesh.material.clone();it.fmat.transparent=true;it.omat=it.mesh.material;}
+ it.mesh.material=it.fmat;it.fmat.opacity=mode==='in'?0:1;it.fmat.depthWrite=mode!=='in';it.mesh.visible=true;it.fading=mode;
+ it.mesh.position.y=mode==='in'?it.dropFrom*Math.min(6,it.h*0.5):0;anim.push({it,t:0,mode});}
+function endFade(it,vis){it.fading=null;it.mesh.material=it.omat||it.mesh.material;it.mesh.position.y=0;it.mesh.visible=vis;anim=anim.filter(a=>a.it!==it);}
+function applySeq(now,animate){const prev=seqNow;seqNow=now;const ghostOn=document.getElementById('tGhost').checked;
+ const next=[now[0],now[1]+1];
+ for(const it of SQ.items){const vis=cmpSK(it.born,now)<=0&&!(it.gone&&cmpSK(it.gone,now)<=0);
+  const wasVis=it.mesh.visible&&!it.fading;
+  if(vis&&!wasVis&&animate){fadeIt(it,'in');}
+  else if(!vis&&wasVis&&animate){fadeIt(it,'out');}
+  else{if(!it.fading){it.mesh.visible=vis;it.mesh.position.y=0;}else if(!animate){endFade(it,vis);}}
+  it.gh.visible=ghostOn&&now[0]<3&&cmpSK(it.born,next)===0&&!(it.gone&&cmpSK(it.gone,next)<=0);}
+ for(const q of EQ)q.g.visible=cmpSK(q.born,now)<=0&&cmpSK(q.gone,now)>0;
+ // open excavations
+ const act=[];const H=seq.holes;
+ const stg=now[0]===1?'51':now[0]===2?'52':null;
+ if(stg){for(const key of [stg,'b'+stg]){const h=H[key];if(now[1]>=h.open[0]&&now[1]<h.open[1])act.push(h.pit);}}
+ setHoles(act);}
+// sequence UI
+const stepUI={range:document.getElementById('sRange'),title:document.getElementById('sTitle'),desc:document.getElementById('sDesc'),src:document.getElementById('sSrc'),n:document.getElementById('stepN'),sec:document.getElementById('seqSec'),play:document.getElementById('sPlay'),today:document.getElementById('sToday')};
+const stepCam=t=>/Bent 11/.test(t)?'b11':/girder|Deck|deck|parapet|Bearings/.test(t)?'span':/Gravix/.test(t)?'twall':/MOT/.test(t)?'over2':'abut';
+let curStep=0,playing=null;
+function showStep(k,animate,follow){const st=stage;if(st==='F'){applySeq([3,0],false);return;}const L=seq.steps[st];k=Math.max(0,Math.min(L.length-1,k));curStep=k;
+ stepUI.range.max=L.length-1;stepUI.range.value=k;const s_=L[k];stepUI.n.textContent=`Step ${k+1} of ${L.length}`;stepUI.title.textContent=s_.t;stepUI.desc.textContent=s_.d||'';stepUI.src.textContent=s_.src?'Sheets: '+s_.src:'';
+ const td=seq.today[st];stepUI.today.style.display=(td!==undefined)?'block':'none';if(td!==undefined){stepUI.today.textContent=k===td?'◆ This step matches the site today (Dec 2026): sheeting in, piles next.':'◆ Site today (Dec 2026) is at step '+(td+1)+'.';stepUI.today.classList.toggle('now',k===td);}
+ applySeq([st==='51'?1:2,k],animate);
+ if(follow&&document.getElementById('tFollow').checked&&mode==='orbit'&&!ride)flyTo(stepCam(s_.t+' '+(st==='52'?'n':'s')),st);}
+function flyTo(v,st){const vv=(views[v+(st==='52'&&views[v+'N']?'N':'')]||views[v]);if(!vv)return;camTween={p0:C.position.clone(),t0:ctl.target.clone(),p1:new V(...vv[0]),t1:new V(...vv[1]),t:0};}
+let camTween=null;
+stepUI.range.oninput=()=>{stopPlay();const k=+stepUI.range.value;showStep(k,Math.abs(k-curStep)<=2,true);};
+document.getElementById('sPrev').onclick=()=>{stopPlay();showStep(curStep-1,true,true);};
+document.getElementById('sNext').onclick=()=>{stopPlay();showStep(curStep+1,true,true);};
+function stopPlay(){if(playing){clearInterval(playing);playing=null;stepUI.play.textContent='Play';stepUI.play.classList.remove('on');}}
+stepUI.play.onclick=()=>{if(playing){stopPlay();return;}stepUI.play.textContent='Pause';stepUI.play.classList.add('on');
+ playing=setInterval(()=>{const L=seq.steps[stage]||[];if(curStep<L.length-1)showStep(curStep+1,true,true);else if(stage==='51'){setStage('52').then(()=>showStep(0,false,true));}else if(stage==='52'){stopPlay();setStage('F');}else stopPlay();},3600);};
+document.getElementById('tGhost').onchange=()=>applySeq(seqNow,false);
+// section cut
+const cutPlane=new T.Plane(new V(1,0,0),0);let cutMode='off';const cutPos=document.getElementById('cutPos');
+const BLs=-0.0220919,BLb=778.381113,BLn=Math.hypot(1,BLs);
+function updCut(){if(cutMode==='off'){R.clippingPlanes=[];cutPos.style.display='none';return;}cutPos.style.display='block';const v=+cutPos.value;
+ if(cutMode==='across'){// vertical plane at Port St station v, square to the baseline; keeps the west side
+  const x=480+(v-10875);const n=new V(-1/BLn,0,BLs/BLn);const p=new V(x,0,-(BLb+BLs*x));cutPlane.setFromNormalAndCoplanarPoint(n,p);}
+ else{// plane along the baseline at offset v (ft, + left/north); keeps the south side, look from the north
+  const x=500;const p=new V(x+(-BLs/BLn)*v,0,-(BLb+BLs*x+v/BLn));const n=new V(BLs/BLn,0,1/BLn);cutPlane.setFromNormalAndCoplanarPoint(n,p);}
+ R.clippingPlanes=[cutPlane];}
+document.getElementById('cut').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cutMode=c;document.querySelectorAll('#cut button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+ if(c==='across'){cutPos.min=10900;cutPos.max=11140;cutPos.step=0.5;cutPos.value=10919;flyTo('cutA',stage);}if(c==='along'){cutPos.min=-40;cutPos.max=46;cutPos.step=0.5;cutPos.value=stage==='52'?20:-5;flyTo('cutL',stage);}
+ document.getElementById('cutLbl').textContent=c==='across'?'Station':c==='along'?'Offset from Port St BL (+ = left/north)':'';updCut();updCutLbl();};
+function updCutLbl(){const v=+cutPos.value;document.getElementById('cutVal').textContent=cutMode==='across'?fmtSta(480+(v-10875)):cutMode==='along'?(v>=0?v.toFixed(1)+"' LT":(-v).toFixed(1)+"' RT"):'';}
+cutPos.oninput=()=>{updCut();updCutLbl();};
+// pier bents: cap beam + round columns (positions schematic)
+{const caps=[],cols=[];
+ for(const p of geo.piers){
+  if(p.t==='P'){const L=p.y1-p.y0;caps.push({x:p.x,y:(p.y0+p.y1)/2,top:p.top,L,ang:Math.PI/2,w:4.5,d:4});const n=Math.max(2,Math.round(L/24));for(let i=0;i<n;i++){const y=p.y0+4+(L-8)*i/(n-1);cols.push({x:p.x,y,h:p.top-4});}}
+  else{caps.push({x:p.x,y:p.y,top:p.top,L:22,ang:p.ang+Math.PI/2,w:5,d:4.5});cols.push({x:p.x,y:p.y,h:p.top-4.5,r:2.6});}}
+ const cg=new T.BoxGeometry(1,1,1);const ci=new T.InstancedMesh(cg,concM,caps.length);const o=new T.Object3D();
+ caps.forEach((c,k)=>{o.position.set(c.x,c.top-c.d/2,-c.y);o.rotation.set(0,c.ang,0);o.scale.set(c.L,c.d,c.w);o.updateMatrix();ci.setMatrixAt(k,o.matrix);});ci.castShadow=ci.receiveShadow=true;S.add(ci);
+ const colg=new T.CylinderGeometry(1,1,1,20);const cm=new T.InstancedMesh(colg,concM,cols.length);
+ cols.forEach((c,k)=>{const r=c.r||1.75;o.rotation.set(0,0,0);o.position.set(c.x,c.h/2,-c.y);o.scale.set(r,c.h,r);o.updateMatrix();cm.setMatrixAt(k,o.matrix);});cm.castShadow=cm.receiveShadow=true;S.add(cm);}
+// ---------------------------------------------------------------- helpers
+const info=document.getElementById('info');
+const _ray=new T.Raycaster();function surfYp(x,y){_ray.set(new V(x,600,-y),new V(0,-1,0));const h=_ray.intersectObject(deck,false);return h.length?h[0].point.y:0;}
+function addPick(obj,fn){obj.userData.info=fn;pick.push(obj);}
+function inst(geo_,mat,list,set,infoFn,parent=S){const im=new T.InstancedMesh(geo_,mat,Math.max(1,list.length));im.count=list.length;const o=new T.Object3D();
+ list.forEach((d,k)=>{o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);set(o,d);o.updateMatrix();im.setMatrixAt(k,o.matrix);});
+ im.castShadow=true;im.receiveShadow=true;parent.add(im);if(infoFn)addPick(im,id=>infoFn(list[id],id));im.userData.list=list;im.userData.set=set;return im;}
+function hideInst(im,idx,hidden){const o=new T.Object3D();const M0=new T.Matrix4().makeScale(0,0,0);const set=new Set(idx);
+ im.userData.list.forEach((d,k)=>{if(!set.has(k))return;if(hidden)im.setMatrixAt(k,M0);else{o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);im.userData.set(o,d);o.updateMatrix();im.setMatrixAt(k,o.matrix);}});im.instanceMatrix.needsUpdate=true;}
+const dirName=(dx,dy)=>['east','northeast','north','northwest','west','southwest','south','southeast'][Math.round(((Math.atan2(dy,dx)*180/Math.PI)+360)%360/45)%8];
+const fmtSta=x=>{const s=10875+(x-480);const a=Math.floor(s/100);return a+'+'+String(Math.round(s-a*100)).padStart(2,'0');};
+// ---------------------------------------------------------------- shared device geometry
+// channelizing drum: lathe profile with bands + ballast ring
+const drumProf=[[0,0],[1.02,0],[1.02,0.12],[0.95,0.2],[0.93,0.55],[0.97,0.62],[0.9,1.1],[0.94,1.17],[0.87,1.65],[0.91,1.72],[0.84,2.2],[0.88,2.27],[0.8,2.75],[0.72,3.0],[0.35,3.08],[0.3,3.28],[0.22,3.3],[0,3.3]].map(p=>new T.Vector2(p[0],p[1]));
+const drumG=new T.LatheGeometry(drumProf,24);
+const drumT=canvasTex(8,256,(x,w,h)=>{const yv=v=>h-v/3.3*h;x.fillStyle='#e8571c';x.fillRect(0,0,w,h);x.fillStyle='#f4f4ef';for(const [a,b] of[[0.62,1.1],[1.72,2.2]]){x.fillRect(0,yv(b),w,yv(a)-yv(b));}x.fillStyle='#1b1b1b';x.fillRect(0,yv(0.2),w,h-yv(0.2));});
+// lathe UV v runs along the profile; map by height instead
+{const pos=drumG.attributes.position,uv=drumG.attributes.uv;for(let i=0;i<pos.count;i++)uv.setY(i,pos.getY(i)/3.3);uv.needsUpdate=true;}
+const drumM=std(0xffffff,{map:drumT,roughness:0.45});
+const ringG=new T.TorusGeometry(1.05,0.2,8,24);ringG.rotateX(Math.PI/2);ringG.translate(0,0.18,0);const tireM=std(0x1c1c1c,{roughness:0.9});
+const tubeT=canvasTex(8,128,(x,w,h)=>{x.fillStyle='#e8571c';x.fillRect(0,0,w,h);x.fillStyle='#f4f4ef';x.fillRect(0,h*0.08,w,h*0.1);x.fillRect(0,h*0.26,w,h*0.1);});
+// NJ-shape barrier profile (24 in base, 32 in high)
+const njS=new T.Shape([[-1,0],[1,0],[1,0.25],[0.417,1.083],[0.25,2.667],[-0.25,2.667],[-0.417,1.083],[-1,0.25]].map(p=>new T.Vector2(p[0],p[1])));
+const njG=new T.ExtrudeGeometry(njS,{depth:1,bevelEnabled:false});njG.translate(0,0,-0.5);
+{const p=njG.attributes.position,uv=njG.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getZ(i)*2+p.getX(i),p.getY(i)/3);uv.needsUpdate=true;}
+const tcbSet=(o,d)=>{o.position.set(d[0],d[4],-d[1]);o.rotation.order='YXZ';o.rotation.y=Math.atan2(Math.cos(d[3]),-Math.sin(d[3]));o.rotation.x=-(d[5]||0);o.scale.set(1,1,d[2]-0.12);};
+const attT=canvasTex(256,64,(x,w,h)=>{x.fillStyle='#f2c200';x.fillRect(0,0,w,h);x.fillStyle='#151515';for(let i=-64;i<w;i+=32){x.beginPath();x.moveTo(i,h);x.lineTo(i+16,h);x.lineTo(i+48,0);x.lineTo(i+32,0);x.fill();}});
+const attM=std(0xffffff,{map:attT,roughness:0.55});
+// ---------------------------------------------------------------- signs
+const signTex={};
+async function faceTex(k){if(!(k in signTex))signTex[k]=await tex('sign_'+k+'.png');return signTex[k];}
+const backTex=new Map();
+function silhouette(t){if(backTex.has(t))return backTex.get(t);const img=t.image;const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#a3a8ad';x.fillRect(0,0,c.width,c.height);
+ const bt=new T.CanvasTexture(c);bt.encoding=T.sRGBEncoding;backTex.set(t,bt);return bt;}
+const qT=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#ff7a00';x.beginPath();x.moveTo(w/2,3);x.lineTo(w-3,h/2);x.lineTo(w/2,h-3);x.lineTo(3,h/2);x.fill();x.fillStyle='#111';x.font='bold 64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',w/2,h/2+3);});
+const alumM=std(0xa8adb2,{roughness:0.45,metalness:0.6});
+async function makeSign(face,w,h){const g=new T.Group();const t=face==null?qT:await faceTex(face);
+ const f=new T.Mesh(new T.PlaneGeometry(w,h),std(0xffffff,{map:t,transparent:true,alphaTest:0.4,roughness:0.5}));f.position.z=0.03;g.add(f);
+ const b=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:silhouette(t),roughness:0.45,metalness:0.55,transparent:true,alphaTest:0.4}));b.rotation.y=Math.PI;b.position.z=-0.01;g.add(b);
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true;});return g;}
+const specOf=face=>face==null?null:sg.signs[face];
+// ---------------------------------------------------------------- Stage 5.1 MOT devices (from MT167–MT173)
+const G51=new T.Group();S.add(G51);
+const drums51=inst(drumG,drumM,dev.drums,(o,d)=>o.position.set(d[0],d[2],-d[1]),d=>['Drum (channelizing device)','Orange and white retroreflective drum per MT139, at plan location E '+d[0].toFixed(1)+', N '+d[1].toFixed(1)+'.'],G51);
+const rings51=inst(ringG,tireM,dev.drums,(o,d)=>o.position.set(d[0],d[2],-d[1]),null,G51);
+const delin51=inst(new T.CylinderGeometry(0.16,0.2,3.6,10).translate(0,1.8,0),std(0xffffff,{map:tubeT,roughness:0.5}),dev.delin,(o,d)=>o.position.set(d[0],d[2],-d[1]),()=>['Traffic delineator','MT001 legend symbol (triangle in circle). Orange with white bands.'],G51);
+const posts51=inst(new T.CylinderGeometry(0.12,0.14,3,10).translate(0,1.5,0),std(0xf0c419,{roughness:0.5}),dev.posts,(o,d)=>o.position.set(d[0],d[2],-d[1]),()=>['Surface-mount delineator post','36 in flexible post, yellow sheeting unless noted (MT139). Spacing as drawn.'],G51);
+const tcb51=inst(njG,concM,dev.tcb,tcbSet,d=>['Temporary concrete barrier',d[2].toFixed(1)+' ft segment as drawn (MT001 legend). NJ shape; Joint Class C where called out on the sheets.'],G51);
+const attSet=(o,d)=>{o.position.set(d[0],d[4]+1.6,-d[1]);o.rotation.y=d[3];o.scale.set(d[2],1,1);};
+const att51=inst(new T.BoxGeometry(1,3.2,2.4),attM,dev.att,attSet,d=>['Temporary impact attenuator','Non-redirective, MASH TL-3 (MT001 Note 14). '+d[2].toFixed(0)+' ft as drawn.'],G51);
+const signObjs=[];
+for(const [i,s] of dev.signs.entries()){const sp=specOf(s.face);const w=sp?sp.w/12:3,h=sp?sp.h/12:3;
+ const grp=new T.Group();const sgn=await makeSign(s.face,w,h);sgn.position.y=5+h/2;grp.add(sgn);
+ const post=new T.Mesh(new T.BoxGeometry(0.14,5+h*0.55,0.14),alumM);post.position.y=(5+h*0.55)/2;post.castShadow=true;grp.add(post);
+ for(const a of[0.7,-0.7]){const leg=new T.Mesh(new T.BoxGeometry(4.2,0.1,0.16),steelM);leg.rotation.y=a;leg.position.y=0.06;grp.add(leg);}
+ for(const a of[0,Math.PI]){const fl=new T.Mesh(new T.BoxGeometry(0.5,0.05,0.5),std(0xe8571c));fl.position.set(Math.cos(a+0.7)*2,0.13,Math.sin(a+0.7)*2);grp.add(fl);}
+ grp.position.set(s.x,s.h,-s.y);grp.rotation.y=Math.atan2(s.dir[0],-s.dir[1]);G51.add(grp);
+ addPick(grp,()=>[sp?sp.code:'Sign (face not traced)',sp?(sp.w+' in × '+sp.h+' in on a temporary sign stand, 5 ft to the bottom (MT001 Note 7C). Faces traffic heading '+dirName(-s.dir[0],-s.dir[1])+'.'):'The leader for this stand could not be traced to a sign face. Check the MT sheet here.']);signObjs.push(grp);}
+// Type III barricades
+const barT=canvasTex(256,32,(x,w,h)=>{x.fillStyle='#f4f4ef';x.fillRect(0,0,w,h);x.fillStyle='#e8571c';for(let i=-2;i<12;i++){if(i%2)continue;x.beginPath();x.moveTo(i*24,h);x.lineTo(i*24+24,h);x.lineTo(i*24+24+h,0);x.lineTo(i*24+h,0);x.fill();}});
+const barM=std(0xffffff,{map:barT,roughness:0.5});const legM=std(0xe9e9e4,{roughness:0.6});
+const barrObjs=[];
+for(const b of dev.barr){const dx=b.p1[0]-b.p0[0],dy=b.p1[1]-b.p0[1],L=Math.hypot(dx,dy);const n=Math.max(1,Math.round(L/4.5));const grp=new T.Group();
+ for(let i=0;i<n;i++){const u=new T.Group();const t=(i+0.5)/n;u.position.set(b.p0[0]+dx*t,b.h,-(b.p0[1]+dy*t));u.rotation.y=Math.atan2(dy,dx);
+  for(const z of[1.6,2.85,4.1]){const r=new T.Mesh(new T.BoxGeometry(4,0.66,0.08),barM);r.position.set(0,z,0);r.castShadow=true;u.add(r);}
+  for(const xx of[-1.6,1.6]){const p=new T.Mesh(new T.BoxGeometry(0.2,4.5,0.2),legM);p.position.set(xx,2.25,0);u.add(p);const f=new T.Mesh(new T.BoxGeometry(0.2,0.12,1.6),legM);f.position.set(xx,0.06,0);u.add(f);}
+  grp.add(u);}
+ if(b.sign!=null){const sp=specOf(b.sign);const s=await makeSign(b.sign,sp.w/12,sp.h/12);const c=new T.Group();c.add(s);s.position.y=4.8+sp.h/24;c.position.set(b.p0[0]+dx/2,b.h,-(b.p0[1]+dy/2));const d=b.dir||[1,0];c.rotation.y=Math.atan2(d[0],-d[1]);grp.add(c);}
+ G51.add(grp);barrObjs.push(grp);addPick(grp,()=>['Type III barricade'+(n>1?'s ('+n+')':''),(b.sign!=null?'With attached sign '+specOf(b.sign).code+'. ':'')+'Orange and white rails (MT139). Run of '+L.toFixed(0)+' ft as drawn.']);}
+// trailer-mounted message boards
+function vmsTex(lines){return canvasTex(320,192,(x,w,h)=>{x.fillStyle='#0b0b0b';x.fillRect(0,0,w,h);x.fillStyle='#ffb21a';x.font='bold 40px "Courier New",monospace';x.textAlign='center';x.textBaseline='middle';lines.forEach((l,i)=>x.fillText(l,w/2,h*(i+0.5)/lines.length));
+ x.fillStyle='rgba(0,0,0,.35)';for(let yy=0;yy<h;yy+=4)x.fillRect(0,yy,w,1);for(let xx=0;xx<w;xx+=4)x.fillRect(xx,0,1,h);});}
+const yellowM=std(0xf0b81c,{roughness:0.5,metalness:0.1});const blackM=std(0x161616,{roughness:0.7});const whiteM=std(0xf2f2ee,{roughness:0.5});
+function wheel(r=1.15,w=0.8){const g=new T.Group();const t=new T.Mesh(new T.CylinderGeometry(r,r,w,20),tireM);t.rotation.x=Math.PI/2;g.add(t);const h=new T.Mesh(new T.CylinderGeometry(r*0.58,r*0.58,w+0.04,16),std(0x9aa0a6,{metalness:0.7,roughness:0.35}));h.rotation.x=Math.PI/2;g.add(h);return g;}
+const vmsBoards=[];const vmsObjs=[];
+for(const v of dev.vms){const grp=new T.Group();
+ const fr=new T.Mesh(new T.BoxGeometry(11,1.0,5.2),whiteM);fr.position.y=2.0;grp.add(fr);
+ const tongue=new T.Mesh(new T.BoxGeometry(5,0.3,0.4),steelM);tongue.position.set(-7.5,1.8,0);grp.add(tongue);
+ for(const z of[-2.8,2.8]){const w=wheel(1.0,0.7);w.position.set(0.5,1.0,z);grp.add(w);}
+ for(const [xx,zz] of[[-4.8,-2.2],[-4.8,2.2],[4.8,-2.2],[4.8,2.2]]){const j=new T.Mesh(new T.CylinderGeometry(0.15,0.15,1.6,8),steelM);j.position.set(xx,0.8,zz);grp.add(j);}
+ const box=new T.Mesh(new T.BoxGeometry(5,2.2,4),whiteM);box.position.set(-1,3.6,0);grp.add(box);
+ const mast=new T.Mesh(new T.BoxGeometry(0.5,6,0.5),steelM);mast.position.set(1,6.5,0);grp.add(mast);
+ const msg=v.msg!=null?sg.vms[String(v.msg)]:null;
+ const ph=msg?[msg.slice(0,msg.indexOf('|')),msg.slice(msg.indexOf('|')+1)]:[['MESSAGE','AS','DIRECTED']];
+ const texs=ph.map(vmsTex);const faceM=new T.MeshStandardMaterial({color:0x000000,emissive:0xffffff,emissiveMap:texs[0],emissiveIntensity:1.4,roughness:0.6});
+ const board=new T.Mesh(new T.BoxGeometry(0.5,5.6,9),[faceM,blackM,blackM,blackM,blackM,blackM]);board.position.set(1.3,10,0);grp.add(board);
+ const solar=new T.Mesh(new T.BoxGeometry(3,0.12,5),std(0x1c2a3c,{metalness:0.5,roughness:0.3}));solar.position.set(-1,13.4,0);solar.rotation.z=0.5;grp.add(solar);
+ vmsBoards.push({faceM,texs});grp.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+ grp.position.set(v.x,v.h,-v.y);grp.rotation.y=Math.atan2(v.dir[1],v.dir[0]);G51.add(grp);vmsObjs.push(grp);
+ addPick(grp,()=>['Portable changeable message sign',msg?('Message per the sheet: '+msg.filter(s=>s!=='|').join(' ')+'. Two phases, 2 s on, 0.5 s off (MT139 Note 9).'):'No message is shown on the sheet for this unit. Display as directed by the Engineer.']);}
+// truck-mounted attenuator vehicles
+function truckBody(col){const g=new T.Group();const paint=std(col,{roughness:0.4,metalness:0.2});const glass=std(0x1b232c,{roughness:0.15,metalness:0.6});
+ const cab=new T.Mesh(new T.BoxGeometry(6.5,4.6,7.6),paint);cab.position.set(8.6,4.9,0);g.add(cab);
+ const hood=new T.Mesh(new T.BoxGeometry(3.4,2.6,7.4),paint);hood.position.set(12.9,3.9,0);g.add(hood);
+ const ws=new T.Mesh(new T.BoxGeometry(0.1,2.2,6.8),glass);ws.position.set(11.9,6.0,0);g.add(ws);
+ for(const z of[-3.82,3.82]){const sw=new T.Mesh(new T.BoxGeometry(3.2,2,0.05),glass);sw.position.set(9.6,6.0,z);g.add(sw);}
+ const frame=new T.Mesh(new T.BoxGeometry(24,1,3.6),blackM);frame.position.set(2,1.9,0);g.add(frame);
+ for(const [xx,zz] of[[11,-3.3],[11,3.3],[-3,-3.3],[-3,3.3],[-6,-3.3],[-6,3.3]]){const w=wheel(1.6,1.0);w.position.set(xx,1.6,zz);g.add(w);}
+ return g;}
+const tmaObjs=[];
+for(const t of dev.tma){const g=truckBody(0xf5f5f2);
+ const bed=new T.Mesh(new T.BoxGeometry(13,3.6,8),std(0xf0b81c,{roughness:0.5}));bed.position.set(-1,4.3,0);g.add(bed);
+ const ia=new T.Mesh(new T.BoxGeometry(11,3.4,7.6),attM);ia.position.set(-14.4,3.6,0);g.add(ia);
+ const iaEnd=new T.Mesh(new T.PlaneGeometry(7.6,3.4),attM);iaEnd.rotation.y=-Math.PI/2;iaEnd.position.set(-19.95,3.6,0);g.add(iaEnd);
+ const bar=new T.Mesh(new T.BoxGeometry(0.4,0.5,7.8),std(0xffa000,{emissive:lin(0xff8a00),emissiveIntensity:0.6}));bar.position.set(8.6,7.5,0);g.add(bar);
+ if(t.fasu){const abT=canvasTex(160,80,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#ffb21a';const cx=[18,40,62,84,106,128];for(let r=0;r<3;r++)for(const c of cx){if(r!==1&&c>18&&c<128)continue;x.beginPath();x.arc(c,18+r*22,7,0,7);x.fill();}for(const [a,b] of[[128,18],[142,40],[128,62]]){x.beginPath();x.arc(a,b,7,0,7);x.fill();}});
+  const ab=new T.Mesh(new T.BoxGeometry(0.35,4,8),[new T.MeshStandardMaterial({color:0x000000,emissive:0xffffff,emissiveMap:abT,emissiveIntensity:1.3}),blackM,blackM,blackM,blackM,blackM]);ab.rotation.y=Math.PI;ab.position.set(-6.8,9.4,0);g.add(ab);}
+ g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+ g.position.set(t.x,t.h,-t.y);g.rotation.y=Math.atan2(t.dir[1],t.dir[0]);G51.add(g);tmaObjs.push(g);
+ addPick(g,()=>['Back-up vehicle with truck-mounted attenuator'+(t.fasu?' and arrow board':''),'Placed as drawn. On NJTA right-of-way back-up trucks meet NJTA spec 920.18 (MT001 Note 20).']);}
+// ---------------------------------------------------------------- Stage 5.2 sketch devices
+const G52=new T.Group();G52.visible=false;S.add(G52);
+inst(njG,concM,d52.tcb,tcbSet,()=>['Phase 5.2 temporary concrete barrier (sketch)','Separates WB and EB traffic on the new south half. Offset taken from the SOE Stage 5.2 plan (Peirce CTS 1131 sheet 4). Not from a signed MOT sheet.'],G52);
+inst(njG,precM,d52.med,tcbSet,()=>['Median barrier (sketch position)','Shown 4 ft north of the Port St baseline per the SOE Stage 5.2 plan. Stage 5B work zone is north of it.'],G52);
+const drums52=inst(drumG,drumM,d52.drums,(o,d)=>o.position.set(d[0],d[2],-d[1]),()=>['Drum (sketch)','Taper drums for the 5.2 lane shift are placed every 20 ft for illustration only. Use the Stage 5.2 MOT sheets for real spacing.'],G52);
+const rings52=inst(ringG,tireM,d52.drums,(o,d)=>o.position.set(d[0],d[2],-d[1]),null,G52);hideInst(drums52,LN.hide['52new'],true);hideInst(rings52,LN.hide['52new'],true);
+inst(new T.BoxGeometry(1,3.2,2.4),attM,d52.att,attSet,()=>['Impact attenuator (sketch)','Assumed at both ends of the Phase 5.2 barrier because it separates opposing traffic.'],G52);
+// ---------------------------------------------------------------- Final permanent hardware
+const GF=new T.Group();GF.visible=false;S.add(GF);
+inst(njG,concM,dF.bar,tcbSet,d=>['Permanent concrete barrier','Final configuration. Median barrier between the solid yellow lines (T102 and the SOE baseline offset); east-end barrier from the guiderail and barrier plan.'],GF);
+{const galv=std(0xb9bec3,{metalness:0.8,roughness:0.38});const postM=std(0x8e9398,{metalness:0.7,roughness:0.5});
+ for(const [k,runs] of Object.entries(dF.rail)){for(const r of runs){if(r.length<2)continue;const pts=r.map(p=>new V(p[0],p[2]+(k==='thri'?2.1:1.75),-p[1]));
+  const curve=new T.CatmullRomCurve3(pts,false,'centripetal');const L=curve.getLength();const beam=new T.Mesh(new T.TubeGeometry(curve,Math.max(8,Math.round(L/4)),k==='thri'?0.85:0.55,4,false),galv);beam.scale.set(1,1,1);beam.castShadow=true;GF.add(beam);
+  const n=Math.floor(L/6.25);const posts=[];for(let i=0;i<=n;i++){const p=curve.getPointAt(i/Math.max(1,n));posts.push([p.x,-p.z,p.y]);}
+  inst(new T.BoxGeometry(0.5,3.2,0.35).translate(0,-1.6+0.9,0),postM,posts,(o,d)=>o.position.set(d[0],d[2]-0.6,-d[1]),null,GF);
+  addPick(beam,()=>[k==='thri'?'Thrie-beam guiderail':k==='tbm'?'Thrie-beam transition':'W-beam guiderail','Final configuration, from the guiderail and barrier plan reference in the MT sheets. Posts drawn at 6 ft 3 in.']);}}}
+inst(new T.BoxGeometry(1,3.2,2.4),attM,dF.att,attSet,()=>['Impact attenuator','Final configuration (guiderail and barrier plan).'],GF);
+{const pipe=std(0xa7acb1,{metalness:0.75,roughness:0.4});
+ for(const p of psF){const t=await tex(p.tex);if(!t)continue;const g=new T.Group();
+  const f=new T.Mesh(new T.PlaneGeometry(p.w,p.h),std(0xffffff,{map:t,transparent:true,alphaTest:0.4,roughness:0.5}));f.position.set(0,7+p.h/2,0.08);g.add(f);
+  const b=new T.Mesh(new T.PlaneGeometry(p.w,p.h),new T.MeshStandardMaterial({map:silhouette(t),roughness:0.45,metalness:0.55,transparent:true,alphaTest:0.4}));b.rotation.y=Math.PI;b.position.set(0,7+p.h/2,0.02);g.add(b);
+  const post=new T.Mesh(new T.CylinderGeometry(0.12,0.12,7+p.h,10).translate(0,(7+p.h)/2,0),pipe);g.add(post);
+  g.traverse(m=>{if(m.isMesh)m.castShadow=true;});
+  const h=surfYp(p.x,p.y);g.position.set(p.x,h>1?0:0,-p.y);g.rotation.y=Math.atan2(p.dir[0],-p.dir[1]);GF.add(g);
+  addPick(g,()=>['Permanent sign ('+p.sheet+')','Face as drawn on the permanent sign plan '+p.sheet+'; post at the leader end, 7 ft to the bottom of the sign. Facing is set for traffic on the nearest roadway.']);}}
+// ---------------------------------------------------------------- direction arrows + highlight (briefing)
+const arrG=new T.Group();arrG.visible=false;S.add(arrG);
+const arrGeo=(()=>{const sh=new T.Shape();sh.moveTo(-6,-1.4);sh.lineTo(1.5,-1.4);sh.lineTo(1.5,-3.6);sh.lineTo(7,0);sh.lineTo(1.5,3.6);sh.lineTo(1.5,1.4);sh.lineTo(-6,1.4);const g=new T.ShapeGeometry(sh);g.rotateX(-Math.PI/2);return g;})();
+const arrM=new T.MeshBasicMaterial({color:lin(0x28b4c8),transparent:true,opacity:0.85,side:T.DoubleSide,depthWrite:false});
+function arrowSet(list){const im=new T.InstancedMesh(arrGeo,arrM,Math.max(1,list.length));im.count=list.length;const o=new T.Object3D();list.forEach((a,k)=>{o.position.set(a[0],a[2]+3.5,-a[1]);o.rotation.set(0,Math.atan2(a[4],a[3]),0);o.updateMatrix();im.setMatrixAt(k,o.matrix);});return im;}
+const hide52=new Set(d52.hide.arrows);
+const medA=dF.median,mA0=medA[0][0],mA1=medA[medA.length-1][0];const arrF=dev.arrows.filter(a=>!(a[0]>mA0&&a[0]<mA1&&a[1]>720&&a[1]<840));
+for(let i=0;i<medA.length;i+=30){const p=medA[i];arrF.push([p[0],p[1]-9.5,null,1,0],[p[0],p[1]+9,null,-1,0]);}
+const arrows={'51':arrowSet(dev.arrows),'52':arrowSet(dev.arrows.filter((a,k)=>!hide52.has(k)).concat(d52.arrows)),'F':null};
+arrows.F=arrowSet(arrF.map(a=>a[2]===null?[a[0],a[1],surfYp(a[0],a[1]),a[3],a[4]]:a));
+for(const k in arrows){arrows[k].visible=false;arrG.add(arrows[k]);}
+// ---------------------------------------------------------------- surroundings
+const ctx=new T.Group();S.add(ctx);
+{const wallT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#c4c3bd',10,11);x.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<w;i+=8)x.fillRect(i,0,2,h);},{wrapS:RW,wrapT:RW});
+ const tones=[0xb9b8b1,0xa9b0b4,0xc2b8a6,0x9ea7ad,0xb3aea3];
+ const roofT=canvasTex(256,256,(x,w,h)=>{noiseFill(x,w,h,'#9a9a96',14,13);x.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<h;i+=6)x.fillRect(0,i,w,1);x.fillStyle='rgba(205,215,220,.85)';x.fillRect(0,110,w,14);x.fillStyle='rgba(70,72,74,.6)';for(let i=20;i<w;i+=64)x.fillRect(i,30,14,14);},{wrapS:RW,wrapT:RW});
+ const ribT=canvasTex(128,128,(x,w,h)=>{noiseFill(x,w,h,'#c9c9c3',8,17);for(let i=0;i<w;i+=10){x.fillStyle='rgba(0,0,0,.13)';x.fillRect(i,0,2,h);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(i+3,0,1,h);}},{wrapS:RW,wrapT:RW});
+ const tonesB=[0xd2d0c8,0xb9c0c4,0xd6cdb8,0xaeb6bb,0xc8c4bb,0xa9a294];
+ bldg.forEach((b,k)=>{const sh=new T.Shape(b.p.map(p=>new T.Vector2(p[0],p[1])));const g=new T.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});g.rotateX(-Math.PI/2);
+  const p=g.attributes.position,uv=g.attributes.uv;const ax=b.ax||[1,0];const cap=g.groups[0];
+  for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Zn=-p.getZ(i);if(i>=cap.start&&i<cap.start+cap.count)uv.setXY(i,(X*ax[0]+Zn*ax[1])/60,(-X*ax[1]+Zn*ax[0])/60);else uv.setXY(i,(X-p.getZ(i))/10,Y/10);}uv.needsUpdate=true;
+  const big=b.k==='warehouse'||Math.abs(b.h)>25;
+  const m=new T.Mesh(g,[std(0xffffff,{map:roofT,roughness:0.75,metalness:0.2}),std(tonesB[k%tonesB.length],{map:ribT,roughness:0.6,metalness:big?0.3:0.1})]);m.castShadow=m.receiveShadow=true;ctx.add(m);
+  if(b.n&&b.n!=='Building')addPick(m,()=>[b.n,'Footprint from the plan basemap (building outlines). Height is estimated.']);});}
+{const can=new T.IcosahedronGeometry(1,1);const p=can.attributes.position;for(let i=0;i<p.count;i++){const s=0.85+0.3*Math.abs(Math.sin(i*12.9898)*43758.5453%1);p.setXYZ(i,p.getX(i)*s,p.getY(i)*s*0.85,p.getZ(i)*s);}can.computeVertexNormals();
+ const cm=new T.InstancedMesh(can,std(0xffffff,{roughness:0.95,flatShading:true}),dev.trees.length*2);const tm=new T.InstancedMesh(new T.CylinderGeometry(0.5,0.75,1,8).translate(0,0.5,0),std(0x5a4a3a,{roughness:1}),dev.trees.length);
+ const o=new T.Object3D();const cA=[0x4f6436,0x5d6f3c,0x46592f,0x67733f].map(lin);let k=0;
+ dev.trees.forEach((t,i)=>{const r=6+((i*37)%7);const h=r*1.25;o.rotation.set(0,i,0);o.position.set(t[0],0,-t[1]);o.scale.set(1,h*0.9,1);o.updateMatrix();tm.setMatrixAt(i,o.matrix);
+  for(let c=0;c<2;c++){o.position.set(t[0]+(c?r*0.35:-r*0.2),h+r*0.6+c*r*0.35,-t[1]+(c?-r*0.25:r*0.2));o.scale.set(r*(c?0.75:1),r*(c?0.7:0.9),r*(c?0.75:1));o.updateMatrix();cm.setMatrixAt(k,o.matrix);cm.setColorAt(k,cA[(i+c)%4]);k++;}});
+ cm.castShadow=tm.castShadow=true;ctx.add(cm,tm);}
+{const g=new T.CylinderGeometry(0.42,0.55,38,8).translate(0,19,0);const arm=new T.BoxGeometry(8,0.35,0.35).translate(0,35,0);const wood=std(0x6d5a45,{roughness:0.95});
+ // poles that stand in the 5.2 / Final roadway are relocated by then: drawn in a group hidden in those stages
+ const X=new Set(dev.polesX||[]);const keep=dev.poles.filter((p,i)=>!X.has(i)),mv=dev.poles.filter((p,i)=>X.has(i));const gX=new T.Group();ctx.add(gX);window.__polesX=gX;
+ for(const [arr,par] of [[keep,ctx],[mv,gX]]){if(!arr.length)continue;inst(g,wood,arr,(o,d)=>o.position.set(d[0],0,-d[1]),null,par);inst(arm,wood,arr,(o,d)=>{o.position.set(d[0],0,-d[1]);o.rotation.y=Math.PI/2;},null,par);}}
+{const meshT=canvasTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(200,205,210,1)';x.lineWidth=3;for(let i=-64;i<128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i+64,64);x.stroke();x.beginPath();x.moveTo(i+64,0);x.lineTo(i,64);x.stroke();}},{wrapS:RW,wrapT:RW});
+ const pos=[],uv=[];const posts=[];
+ for(const f of dev.fence){let acc=0;for(let i=0;i<f.length-1;i++){const a=f[i],b=f[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  pos.push(a[0],0,-a[1],b[0],0,-b[1],b[0],6,-b[1],a[0],0,-a[1],b[0],6,-b[1],a[0],6,-a[1]);uv.push(acc/1.2,0,(acc+L)/1.2,0,(acc+L)/1.2,6/1.2,acc/1.2,0,(acc+L)/1.2,6/1.2,acc/1.2,6/1.2);
+  for(let s=0;s<L;s+=10)posts.push([a[0]+(b[0]-a[0])*s/L,a[1]+(b[1]-a[1])*s/L]);acc+=L;}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+ ctx.add(new T.Mesh(g,new T.MeshStandardMaterial({color:lin(0xc4c9ce),metalness:0.6,roughness:0.5,alphaMap:meshT,transparent:true,alphaTest:0.3,side:T.DoubleSide})));
+ inst(new T.CylinderGeometry(0.12,0.12,6.4,6).translate(0,3.2,0),std(0x9da3a8,{metalness:0.7,roughness:0.45}),posts,(o,d)=>o.position.set(d[0],0,-d[1]),null,ctx);}
+// street labels
+const labG=new T.Group();S.add(labG);
+for(const l of labels){const t=l.t.replace(/\s+/g,' ');const c=document.createElement('canvas'),x=c.getContext('2d');const F='600 34px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.font=F;const w=Math.ceil(x.measureText(t).width)+32;c.width=w;c.height=56;x.font=F;
+ x.fillStyle='rgba(28,33,39,.78)';x.beginPath();x.roundRect?x.roundRect(0,0,w,56,10):x.rect(0,0,w,56);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,16,30);
+ const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,depthTest:false,sizeAttenuation:false,transparent:true}));sp.scale.set(w/56*0.034,0.034,1);sp.position.set(l.x,46,-l.y);sp.renderOrder=10;sp.userData.aw=w/56;labG.add(sp);}
+let _dcl=0;function declutter(){const H=R.domElement.clientHeight||800,W=R.domElement.clientWidth||1200;const k=0.034/Math.tan(C.fov*Math.PI/360)*H/2;const boxes=[];const L=labG.children.map(sp=>({sp,d:sp.position.distanceTo(C.position)})).sort((a,b)=>a.d-b.d);
+ for(const {sp,d} of L){const p=sp.position.clone().project(C);if(p.z>1||d>3200){sp.visible=false;continue;}const x=(p.x+1)/2*W,y=(1-p.y)/2*H,hw=sp.userData.aw*k/2+6,hh=k/2+4;const hit=boxes.some(b=>Math.abs(b[0]-x)<b[2]+hw&&Math.abs(b[1]-y)<b[3]+hh);sp.visible=!hit;if(!hit)boxes.push([x,y,hw,hh]);}}
+// T-wall section tags (small, world-scaled)
+const twG=new T.Group();S.add(twG);
+for(const l of (seq.twlab||[])){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=256;c.height=72;
+ x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect?x.roundRect(0,0,256,72,8):x.rect(0,0,256,72);x.fill();x.strokeStyle='#c8642c';x.lineWidth=3;x.stroke();
+ x.fillStyle='#1c2127';x.font='600 26px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.t,12,32);x.fillStyle='#55606b';x.font='20px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.s,12,60);
+ const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(9,9*72/256,1);sp.position.set(l.x,l.h+2,-l.y);twG.add(sp);}
+// ---------------------------------------------------------------- vehicles
+const paints=[0xe8e8e6,0x1d1f22,0x8d9297,0x3a3f45,0x6e1f22,0x1f3b5e,0xb9bdc0,0xf2f2f0,0x24452f,0x5a5f66].map(c=>std(c,{roughness:0.32,metalness:0.35}));
+const glassM=std(0x1a2128,{roughness:0.08,metalness:0.85});const lampW=std(0xffffff,{emissive:lin(0xfff6e0),emissiveIntensity:0.4});const lampR=std(0x7a0d0d,{emissive:lin(0xb01818),emissiveIntensity:0.5});
+function profileMesh(pts,width,mat,bevel=0.18){const sh=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1])));const g=new T.ExtrudeGeometry(sh,{depth:width-2*bevel,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,curveSegments:4});g.translate(0,0,-(width-2*bevel)/2);const m=new T.Mesh(g,mat);m.castShadow=true;return m;}
+function addWheels(g,xs,half,r){for(const x of xs)for(const z of[-half,half]){const w=wheel(r,0.75);w.position.set(x,r,z);g.add(w);}}
+function lamps(g,xf,xr,y,half){for(const z of[-half+0.7,half-0.7]){const f=new T.Mesh(new T.BoxGeometry(0.1,0.35,0.9),lampW);f.position.set(xf,y,z);g.add(f);const r=new T.Mesh(new T.BoxGeometry(0.1,0.4,0.9),lampR);r.position.set(xr,y,z);g.add(r);}}
+const VEH={
+ sedan(p){const g=new T.Group();const L=15.6,W=6.1;g.add(profileMesh([[-7.8,0.9],[7.6,0.9],[7.8,2.4],[7.2,3.0],[3.0,3.35],[-6.9,3.45],[-7.8,3.0]],W,p));
+  g.add(profileMesh([[-5.3,3.2],[2.6,3.2],[0.9,4.65],[-3.6,4.7],[-5.6,3.4]],W-0.5,glassM,0.12));const rf=profileMesh([[-3.5,4.55],[0.8,4.55],[0.6,4.75],[-3.3,4.8]],W-0.6,p,0.1);g.add(rf);
+  addWheels(g,[-4.7,4.6],W/2-0.5,1.08);lamps(g,7.8,-7.85,2.5,W/2);return {g,len:L};},
+ suv(p){const g=new T.Group();const L=16.4,W=6.5;g.add(profileMesh([[-8.2,1.1],[8.0,1.1],[8.2,2.9],[7.4,3.6],[3.6,3.9],[-8.1,4.0],[-8.2,3.4]],W,p));
+  g.add(profileMesh([[-7.9,3.8],[3.4,3.8],[1.6,5.6],[-7.6,5.7]],W-0.4,glassM,0.12));g.add(profileMesh([[-7.6,5.6],[1.6,5.6],[1.5,5.85],[-7.5,5.9]],W-0.5,p,0.1));
+  addWheels(g,[-5.0,5.0],W/2-0.5,1.25);lamps(g,8.2,-8.25,3.0,W/2);return {g,len:L};},
+ pickup(p){const g=new T.Group();const L=19.4,W=6.7;g.add(profileMesh([[-9.7,1.3],[9.5,1.3],[9.7,3.4],[8.9,4.1],[4.6,4.3],[-9.7,4.3]],W,p));
+  g.add(profileMesh([[-2.6,4.1],[4.4,4.1],[2.6,6.0],[-2.4,6.1]],W-0.4,glassM,0.12));g.add(profileMesh([[-2.4,5.95],[2.6,5.95],[2.5,6.2],[-2.3,6.25]],W-0.5,p,0.1));
+  const bed=new T.Mesh(new T.BoxGeometry(6.6,0.2,W-0.9),blackM);bed.position.set(-6.2,4.32,0);g.add(bed);
+  addWheels(g,[-6.3,6.0],W/2-0.5,1.35);lamps(g,9.7,-9.75,3.4,W/2);return {g,len:L};},
+ box(p){const g=truckBody(0xf2f2f0);const b=new T.Mesh(new T.BoxGeometry(16,8.6,8),std(0xf4f4f1,{roughness:0.55}));b.position.set(-1.5,6.6,0);b.castShadow=true;g.add(b);return {g,len:26};},
+ box2(p){const g=truckBody(0xc9cdd1);const b=new T.Mesh(new T.BoxGeometry(16,8.6,8),std(0xdedfdc,{roughness:0.55}));b.position.set(-1.5,6.6,0);b.castShadow=true;g.add(b);return {g,len:26};},
+ semi(p){const g=new T.Group();const tr=truckBody([0xb2262a,0x1f3b5e,0xeeeeea,0x2f3a2b][Math.floor(Math.random()*4)]);tr.position.x=22;g.add(tr);
+  const ch=new T.Mesh(new T.BoxGeometry(40,0.8,3.2),blackM);ch.position.set(-2,4.3,0);g.add(ch);
+  const ccol=[0x8a3b2b,0x2c4f78,0x3f6a4a,0x8c8f8f,0xb5762c,0x6b2f3a][Math.floor(Math.random()*6)];
+  const cT=canvasTex(256,64,(x,w,h)=>{x.fillStyle='#'+ccol.toString(16).padStart(6,'0');x.fillRect(0,0,w,h);for(let i=0;i<w;i+=6){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(i,0,2,h);x.fillStyle='rgba(255,255,255,.07)';x.fillRect(i+3,0,1,h);}x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3);});
+  const ct=new T.Mesh(new T.BoxGeometry(40,8.5,8),std(0xffffff,{map:cT,roughness:0.6,metalness:0.3}));ct.position.set(-2,9.1,0);ct.castShadow=true;g.add(ct);
+  addWheels(g,[-17,-19.5,-14.5],3.1,1.6);return {g,len:66};},
+};
+const mix=['sedan','suv','sedan','pickup','semi','suv','box','sedan','semi','box2','suv','sedan'];
+function vehicle(k,i){const v=VEH[mix[k%mix.length]](paints[(k*7+i)%paints.length]);v.g.traverse(m=>{if(m.isMesh)m.castShadow=true;});S.add(v.g);return v;}
+// lane paths per stage
+const ray=new T.Raycaster();const down=new V(0,-1,0);
+function surfY(x,z){ray.set(new V(x,600,z),down);const h=ray.intersectObject(deck,false);return h.length?h[0].point.y:0;}
+function ptsToCurve(P){const Q=[];for(const p of P){if(!p.every(Number.isFinite))continue;const v=new V(p[0],p[1],p[2]);if(Q.length&&Math.hypot(v.x-Q[Q.length-1].x,v.z-Q[Q.length-1].z)<6)continue;Q.push(v);}
+ if(Q.length<3)return null;const c=new T.CatmullRomCurve3(Q,false,'centripetal');const L=c.getLength();if(!isFinite(L)||L<20)return null;try{c.getPointAt(0);c.getPointAt(0.5);c.getPointAt(1);}catch(e){return null;}return c;}
+function arrowPath(list,cond,key){const a=list.filter(cond).sort((p,q)=>key(p)-key(q));const P=[];for(const q of a){if(P.length&&Math.hypot(q[0]-P[P.length-1][0],q[1]-P[P.length-1][1])<40)continue;P.push([q[0],q[1]]);}return P;}
+const isEB=a=>a[3]>0.85&&a[1]>650&&a[1]<900&&a[0]>-1300&&a[0]<4700,isWB=a=>a[3]<-0.85&&a[1]>650&&a[1]<900&&a[0]>-1300&&a[0]<4700;
+// Stage 5.1 EB through lane per MT168-MT170: EB shifts left into the lane north of the gore before the barrier run starts (~Sta 97+50),
+// then stays between the barriers across the bridge. The two right lanes are the Corbin St ramp lanes.
+const eb51=[[-1800,767],[-1300,764],[-1006,763.4],[-930,765],[-860,771],[-790,780],[-730,786],[-660,788],[-450,788.4],[-227,788.2],[0,787.5],[278,785.8],[600,785],[884,783.7],[1050,790],[1161,800.8],[1400,790],[1700,760],[1986,709],[2715,689],[3294,683],[4476,656]];
+const wb51=arrowPath(dev.arrows,isWB,a=>-a[0]);
+function splice(base,lane,x0,x1,dirSign){const out=base.filter(p=>p[0]<x0||p[0]>x1);for(const p of lane)if(p[0]>=x0&&p[0]<=x1)out.push([p[0],p[1]]);out.sort((a,b)=>dirSign*(a[0]-b[0]));return out;}
+const zx0=d52.eb[0][0],zx1=d52.eb[d52.eb.length-1][0];
+const eb52=splice(eb51,d52.eb,zx0,zx1,1),wb52=splice(wb51,d52.wb,zx0,zx1,-1);
+const medF=dF.median;const mx0=medF[0][0],mx1=medF[medF.length-1][0];
+const ebF=splice(eb51,medF.filter((p,i)=>i%5===0).map(p=>[p[0],p[1]-9.5]),mx0+40,mx1-40,1),wbF=splice(wb51,medF.filter((p,i)=>i%5===0).map(p=>[p[0],p[1]+9]),mx0+40,mx1-40,-1);
+// Corbin St ramp: EB right lane on Port St, diverging at the painted gore, then the ramp lane 8 ft left of the C-sheet ramp baseline
+const rampOff=(()=>{const C=ramp.CL,o=[];for(let k=0;k<C.length;k+=4){const a=C[Math.max(0,k-2)],b=C[Math.min(C.length-1,k+2)];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;o.push([C[k][0]-8*dy/L,C[k][1]+8*dx/L]);}return o;})();
+const rampP=[[-1800,766],[-1300,764],[-1006,763],[-800,761],[-600,758],[-400,755],[-250,752],[-130,749.5]].concat(rampOff.filter(p=>p[0]>-60||p[1]<700));
+const lanes={'51':{eb:eb51,wb:wb51,ramp:rampP},'52':{eb:eb52,wb:wb52,ramp:rampP},'F':{eb:ebF,wb:wbF,ramp:rampP}};
+const curveCache={};
+function curvesFor(st){if(curveCache[st])return curveCache[st];const o={};for(const k in LN[st]){const pts=LN[st][k];const Q=[];for(let i=0;i<pts.length;i+=3){const p=pts[i];Q.push(new V(p[0],p[1],-p[2]));}const c=new T.CatmullRomCurve3(Q,false,'centripetal');c.arcLengthDivisions=Math.max(400,Q.length*2);o[k]=c;}return curveCache[st]=o;}
+const riders=[];
+const laneDbg=new T.Group();S.add(laneDbg);
+function drawLanes(st){laneDbg.clear&&laneDbg.clear();while(laneDbg.children.length)laneDbg.remove(laneDbg.children[0]);if(!q.get('lanes'))return;const cv=curvesFor(st);const cols={eb:0xff2020,wb:0x2060ff,ramp:0x20c020};
+ for(const k in cv){const pts=cv[k].getSpacedPoints(800).map(p=>new V(p.x,p.y+1.5,p.z));const g=new T.BufferGeometry().setFromPoints(pts);laneDbg.add(new T.Line(g,new T.LineBasicMaterial({color:cols[k]||0xffffff,depthTest:false})));}}
+function buildTraffic(st){drawLanes(st);for(const r of riders)S.remove(r.o);riders.length=0;const cv=curvesFor(st);let n=0;
+ for(const k in cv){const L=cv[k].getLength();const cnt=k==='ramp'?4:Math.max(4,Math.round(L/420));const sp=k==='ramp'?32:k.endsWith('2')?37:41;for(let i=0;i<cnt;i++){const v=vehicle(n++,i);riders.push({k,c:cv[k],L,t:(i+0.37*(k[0]==='w')+0.19*(k.endsWith('2')))/cnt%1,v:sp,o:v.g});}}
+ const on=document.getElementById('tCars').checked;riders.forEach(r=>r.o.visible=on);}
+function place(r){if(!(r.t>=0&&r.t<1))r.t=0;let p,q2;try{p=r.c.getPointAt(Math.min(0.996,r.t));q2=r.c.getPointAt(Math.min(0.999,r.t+6/r.L));}catch(e){r.o.visible=false;return;}if(!p||!q2)return;
+ r.o.position.copy(p);r.o.rotation.order='YZX';r.o.rotation.y=Math.atan2(-(q2.z-p.z),q2.x-p.x);r.o.rotation.z=Math.atan2(q2.y-p.y,Math.hypot(q2.x-p.x,q2.z-p.z));r.p=p;r.q=q2;}
+// ---------------------------------------------------------------- stage switching
+let stage='51';
+const counts={
+ '51':()=>[['Drums',dev.drums.length],['Traffic delineators',dev.delin.length],['Delineator posts',dev.posts.length],['Temp. concrete barrier segments',dev.tcb.length],['Impact attenuators',dev.att.length],['Type III barricade runs',dev.barr.length],['Message boards (PCMS)',dev.vms.length],['Back-up trucks with attenuator',dev.tma.length],['Signs on stands',dev.signs.length]],
+ '52':()=>[['Phase 5.2 barrier segments (sketch)',d52.tcb.length],['Median barrier segments',d52.med.length],['Taper drums (sketch)',d52.drums.length],['Attenuators (sketch)',d52.att.length],['5.1 devices kept outside the swap zone',dev.drums.length-d52.hide.drums.length+dev.tcb.length-d52.hide.tcb.length+dev.signs.length-d52.hide.signs.length]],
+ 'F':()=>[['Permanent signs (T129, T130, T132)',psF.length],['Permanent barrier segments',dF.bar.length],['Guiderail runs',Object.values(dF.rail).reduce((a,b)=>a+b.length,0)],['Impact attenuators',dF.att.length],['MOT devices','none']]};
+const notes={
+ '51':['MOT device positions come from the vector MOT sheets MT167–MT173 (PACC #15). MT001 Note 4: device locations are schematic except where dimensioned, so set up per the signed sheets and the Engineer.',
+  'Span 12, Bent 11 and the east abutment are modelled from 20_S (S008 general plan, S037 Bent 11, S055 framing, S057 girders, S066 deck) and the CTS 1207 abutment shop drawings. SOE from Peirce CTS 1131; Gravix Wall A from CTS 1186 RW2–RW4. Items marked approximate in their info card (pile lengths, tieback angles, deadmen, Bent 11 foundation under redesign, Gravix west-end progress) need checking against the current sheets.',
+  'Equipment is illustrative, not from a lift plan. Other bents are placed from S008 to about 2 ft.'],
+ '52':['Stage 5.2 MOT is a sketch, not a signed sheet: swap zone Port St Sta 106+49 to 112+99 with 250 ft tapers. Outside it Stage 5.1 devices are shown unchanged.',
+  'North half of Span 12, Bent 11 and the abutment from the same 20_S / CTS 1207 sheets. 5.2 SOE: north sheeting with tie rods to deadmen in the 5.1 backfill (CTS 1131 sheet 4).'],
+ 'F':['Final striping from T102 and the permanent basemap markings; between Sta 97+75 and 107+45 the bridge striping is carried from T102 (only scanned sheets there).',
+  'Permanent signs from T129, T130 and T132. Span 12 as built per 20_S: 11 girders, 74\'-0" deck, barrier parapets and median barrier on the baseline.']};
+const flags={'51':'','52':'Sketch, not from a signed Stage 5.2 MOT sheet. Use it to explain the traffic flip only; build from the signed sheets.','F':'Bridge striping between Sta 97+75 and 107+45 is carried from T102 because that stretch exists only on scanned sheets.'};
+function hideStage51(hiddenMap){hideInst(drums51,hiddenMap.drums||[],true);hideInst(rings51,hiddenMap.drums||[],true);hideInst(tcb51,hiddenMap.tcb||[],true);hideInst(att51,hiddenMap.att||[],true);hideInst(delin51,hiddenMap.delin||[],true);hideInst(posts51,hiddenMap.posts||[],true);
+ signObjs.forEach((o,i)=>o.visible=!(hiddenMap.signs||[]).includes(i));vmsObjs.forEach((o,i)=>o.visible=!(hiddenMap.vms||[]).includes(i));tmaObjs.forEach((o,i)=>o.visible=!(hiddenMap.tma||[]).includes(i));barrObjs.forEach((o,i)=>o.visible=!(hiddenMap.barr||[]).includes(i));}
+const all51={};for(const k of['drums','tcb','att','delin','posts'])all51[k]=dev[k].map((_,i)=>i);
+const loadedHl={};
+// ---------------------------------------------------------------- pavement markings (vector, markvec.py)
+const mkG=new T.Group();S.add(mkG);const mkCache={};
+const mkMat={W:holePatch(new T.MeshStandardMaterial({color:lin(0xf4f4ef),roughness:0.55,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})),
+ Y:holePatch(new T.MeshStandardMaterial({color:lin(0xe7b22a),roughness:0.55,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}))};
+async function loadMarks(st){if(!mkCache[st]){try{const r=await fetch('mk_'+st+'.json?v='+BV);const js=await r.json();const bs=atob(js.b);const u8=new Uint8Array(bs.length);for(let q=0;q<bs.length;q++)u8[q]=bs.charCodeAt(q);const b=u8.buffer;const h=new Uint32Array(b,0,4);let o=16;const g={};
+ const vW=new Float32Array(b,o,h[0]*3);o+=h[0]*12;const vY=new Float32Array(b,o,h[2]*3);o+=h[2]*12;const iW=new Uint32Array(b,o,h[1]);o+=h[1]*4;const iY=new Uint32Array(b,o,h[3]);
+ const mk=(v,i,m)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(v,3));bg.setIndex(new T.BufferAttribute(i,1));bg.computeVertexNormals();const me=new T.Mesh(bg,m);me.receiveShadow=true;me.renderOrder=1;return me;};
+ const grp=new T.Group();grp.add(mk(vW,iW,mkMat.W));grp.add(mk(vY,iY,mkMat.Y));mkCache[st]=grp;}catch(e){console.log('marks',e);return;}}
+ while(mkG.children.length)mkG.remove(mkG.children[0]);if(stage===st)mkG.add(mkCache[st]);}
+async function setStage(s){if(!tx.stages[s])return;stage=s;loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ document.getElementById('sub').textContent={'51':'Stage 5.1 maintenance of traffic','52':'Stage 5.2 – traffic flipped (sketch)','F':'Final configuration'}[s];
+ // restore all, then hide
+ for(const k in all51){const im={drums:drums51,tcb:tcb51,att:att51,delin:delin51,posts:posts51}[k];hideInst(im,all51[k],false);if(k==='drums')hideInst(rings51,all51[k],false);}
+ G51.visible=s!=='F';G52.visible=s==='52';GF.visible=s==='F';
+ stepUI.sec.style.display=s==='F'?'none':'';stopPlayIfStage(s);
+ if(s==='52')hideStage51({...d52.hide,drums:[...d52.hide.drums,...LN.hide['52']],signs:[...(d52.hide.signs||[]),...LN.hide.signs52]});else if(s==='51')hideStage51({drums:LN.hide['51'],signs:LN.hide.signs51});else hideStage51({});
+ for(const k in arrows)arrows[k].visible=k===s;
+ const st_=tx.stages[s];const [ov,dk]=await Promise.all([tex(st_.ov),tex(st_.deck)]);groundM.map=ov;groundM.needsUpdate=true;deckM.map=dk;deckM.needsUpdate=true;
+ if(!loadedHl[s])loadedHl[s]=await tex(st_.hl);hlM.map=loadedHl[s];hlM.needsUpdate=true;
+ for(const k in tileMeshes){tileMeshes[k].state=0;tileMeshes[k].m.visible=false;tileMeshes[k].f=null;}updTiles();
+ document.getElementById('counts').innerHTML=counts[s]().map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join('');
+ document.getElementById('notes').innerHTML='<div class="lbl">Source and limits</div>'+notes[s].map(t=>`<p class="note">${t}</p>`).join('');
+ const fl=document.getElementById('flag');fl.textContent=flags[s];fl.style.display=flags[s]?'block':'none';
+ const rr=ride?ride.k:null;buildTraffic(s);if(rr){ride=riders.find(r=>r.k===rr)||null;if(ride)ride.t=0;}
+ if(s==='F')applySeq([3,0],false);else showStep(s==='51'?(seq.today['51']??0):0,false,false);}
+function stopPlayIfStage(){}
+// ---------------------------------------------------------------- UI and cameras
+let mode='orbit',ride=null;const look={yaw:0,pitch:-0.1};const keys={};
+const views={abut:[[470,95,-840],[532,0,-752]],abutN:[[470,95,-690],[532,0,-790]],b11:[[392,70,-700],[444,8,-768]],b11N:[[392,70,-835],[444,8,-768]],span:[[370,95,-680],[490,14,-768]],twall:[[575,70,-655],[610,8,-728]],over2:[[300,260,-560],[520,10,-760]],cutA:[[575,45,-765],[520,6,-765]],cutL:[[530,40,-850],[530,6,-760]],over:[[-380,1750,1500],[420,0,-520]],plan:[[600,4300,-300.1],[600,0,-300]],ramp:[[120,230,-160],[420,12,-560]],tie:[[1500,220,-1150],[1050,0,-790]],corbin:[[880,380,420],[650,0,-120]],cam:[[620,75,-930],[200,15,-700]]};
+function setView(v){if(!views[v])return;ride=null;setMode('orbit');document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('#rides button').forEach(b=>b.classList.remove('on'));C.position.set(...views[v][0]);ctl.target.set(...views[v][1]);ctl.update();}
+function setMode(m){mode=m;document.querySelectorAll('#roam button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));ctl.enabled=m==='orbit'&&!ride;document.getElementById('help').style.display=m==='orbit'?'none':'block';document.getElementById('pad').style.display=(m!=='orbit'&&matchMedia('(pointer:coarse)').matches)?'grid':'none';
+ if(m!=='orbit'){ride=null;document.querySelectorAll('#rides button').forEach(b=>b.classList.remove('on'));const d=new V().subVectors(ctl.target,C.position);look.yaw=Math.atan2(d.x,-d.z);look.pitch=m==='walk'?-0.05:Math.max(-1.2,Math.atan2(d.y,Math.hypot(d.x,d.z)));if(m==='walk')C.position.y=surfY(C.position.x,C.position.z)+5.5;canvas.focus();}}
+document.getElementById('views').onclick=e=>{const v=e.target.dataset.v;if(v)setView(v)};
+document.getElementById('roam').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m)};
+document.getElementById('stages').onclick=e=>{const s=e.target.dataset.s;if(s)setStage(s)};
+document.getElementById('rides').onclick=e=>{const r=e.target.dataset.r;if(!r)return;const rd=riders.find(q=>q.k===r);if(!rd)return;setMode('orbit');ride=rd;ride.t=0;ctl.enabled=false;document.querySelectorAll('#rides button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));document.querySelectorAll('#views button').forEach(b=>b.classList.remove('on'));};
+const brief=document.getElementById('tBrief');brief.onchange=()=>{arrG.visible=brief.checked;hl.visible=brief.checked;for(const k in structs)structs[k].hl.visible=brief.checked;document.getElementById('legend').style.display=brief.checked?'block':'none';};
+document.getElementById('tLab').onchange=e=>labG.visible=e.target.checked;
+document.getElementById('tCtx').onchange=e=>ctx.visible=e.target.checked;
+document.getElementById('tCars').onchange=e=>riders.forEach(r=>r.o.visible=e.target.checked);
+const panel=document.getElementById('panel'),show=document.getElementById('show');
+const setPanel=on=>{panel.style.display=on?'':'none';show.style.display=on?'none':'block';};
+document.getElementById('min').onclick=()=>setPanel(false);show.onclick=()=>setPanel(true);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=true;if(mode!=='orbit'&&['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+const padState={};document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{padState[k]=true;e.preventDefault();});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>padState[k]=false));});
+let drag=null,downAt=null;
+canvas.addEventListener('pointerdown',e=>{camTween=null;downAt=[e.clientX,e.clientY];if(mode!=='orbit'){drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);}});
+canvas.addEventListener('pointermove',e=>{if(drag&&mode!=='orbit'){look.yaw+=(e.clientX-drag[0])*0.004;look.pitch=Math.max(-1.45,Math.min(1.2,look.pitch-(e.clientY-drag[1])*0.004));drag=[e.clientX,e.clientY];}});
+canvas.addEventListener('pointerup',e=>{drag=null;if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<5)identify(e);downAt=null;});
+const rc=new T.Raycaster();
+function identify(e){const r=canvas.getBoundingClientRect();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},C);
+ const vis=pick.filter(o=>{let p=o;while(p){if(!p.visible)return false;p=p.parent;}return true;});const hits=rc.intersectObjects(vis,true).filter(h=>{if(h.object.isInstancedMesh){const m=new T.Matrix4();h.object.getMatrixAt(h.instanceId,m);return m.elements[0]!==0||m.elements[5]!==0;}return true;});
+ info.innerHTML='';if(!hits.length){
+  const dh=rc.intersectObject(deck,false);if(dh.length){const p=dh[0].point;const b=document.createElement('b');b.textContent='Deck surface';info.append(b,document.createTextNode('Elevation '+(p.y+8).toFixed(2)+' ft (NAVD88, from the profiles). Port St station about '+fmtSta(p.x)+'.'));info.style.display='block';return;}
+  info.style.display='none';return;}
+ let o=hits[0].object;while(o&&!o.userData.info)o=o.parent;if(!o){info.style.display='none';return;}const [t,d]=o.userData.info(hits[0].instanceId);
+ const b=document.createElement('b');b.textContent=t;info.append(b,document.createTextNode(d));info.style.display='block';}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='stage')setStage(String(d.stage));if(d.type==='view')setView(String(d.view));});
+// ---------------------------------------------------------------- loop
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),tAcc=0,phase=0,tileT=0;const lk=new V();let fails=0;const compass=document.getElementById('compass');
+function frame(now){try{frameBody(now);}catch(err){fails++;showErr('3D frame error: '+(err&&err.message||err)+' | '+String(err&&err.stack||'').split('\n').slice(1,3).join(' ').slice(0,200));}if(fails<3)requestAnimationFrame(frame);}
+function frameBody(now){const dt=Math.min((now-last)/1000,0.1);last=now;tAcc+=dt;
+ if(++_dcl%8===0&&labG.visible)declutter();
+ if(camTween){camTween.t=Math.min(1,camTween.t+dt/1.4);const e=camTween.t<.5?2*camTween.t*camTween.t:1-Math.pow(-2*camTween.t+2,2)/2;C.position.lerpVectors(camTween.p0,camTween.p1,e);ctl.target.lerpVectors(camTween.t0,camTween.t1,e);if(camTween.t>=1)camTween=null;}
+ for(let i=anim.length-1;i>=0;i--){const a=anim[i];a.t=Math.min(1,a.t+dt/1.3);const e=1-Math.pow(1-a.t,3);const it=a.it;const y0=a.y0??(a.y0=it.mesh.position.y);if(a.mode==='in'){it.fmat.opacity=e;it.mesh.position.y=y0*(1-e);}else{it.fmat.opacity=1-e;}if(a.t>=1){anim.splice(i,1);it.fading=null;it.mesh.material=it.omat;it.mesh.position.y=0;it.mesh.visible=a.mode==='in';}}
+ riders.forEach(r=>{if(!reduce||r===ride){r.t+=r.v*1.467*dt/r.L;if(!(r.t<0.996))r.t=0;}place(r);});
+ if(ride&&ride.p){const p=ride.p,q2=ride.q,d=new V(q2.x-p.x,0,q2.z-p.z).normalize();C.position.lerp(new V(p.x-d.x*48,p.y+15,p.z-d.z*48),0.1);lk.lerp(new V(p.x+d.x*90,p.y+3,p.z+d.z*90),0.15);C.lookAt(lk);ctl.target.copy(lk);}
+ else if(mode!=='orbit'){const sp=(keys['shift']?4:1)*(mode==='walk'?12:90);const f=new V(Math.sin(look.yaw),0,-Math.cos(look.yaw)),rgt=new V(Math.cos(look.yaw),0,Math.sin(look.yaw));const mv=new V();
+  if(keys['w']||keys['arrowup']||padState.f)mv.add(f);if(keys['s']||keys['arrowdown']||padState.b)mv.sub(f);if(keys['d']||keys['arrowright']||padState.r)mv.add(rgt);if(keys['a']||keys['arrowleft']||padState.l)mv.sub(rgt);
+  if(mv.lengthSq())C.position.addScaledVector(mv.normalize(),sp*dt);
+  if(mode==='fly'){if(keys['e']||padState.u)C.position.y+=sp*dt;if(keys['q']||padState.d)C.position.y=Math.max(3,C.position.y-sp*dt);}
+  else C.position.y+=((surfY(C.position.x,C.position.z)+5.5)-C.position.y)*0.3;
+  const dir=new V(Math.sin(look.yaw)*Math.cos(look.pitch),Math.sin(look.pitch),-Math.cos(look.yaw)*Math.cos(look.pitch));C.lookAt(C.position.clone().add(dir));ctl.target.copy(C.position).addScaledVector(dir,60);}
+ else ctl.update();
+ // sun + shadow box follow the area being looked at
+ const foc=(mode==='orbit'&&!ride)?ctl.target:C.position;const span=Math.min(900,Math.max(180,C.position.distanceTo(foc)*0.9));
+ sc.left=-span;sc.right=span;sc.top=span;sc.bottom=-span;sc.updateProjectionMatrix();
+ sun.target.position.set(Math.round(foc.x/8)*8,0,Math.round(foc.z/8)*8);sun.position.copy(sun.target.position).addScaledVector(SUN,1500);sun.target.updateMatrixWorld();
+ sky.position.copy(C.position);
+ const ang=Math.atan2(C.position.x-ctl.target.x,C.position.z-ctl.target.z);compass.style.transform=`rotate(${ang}rad)`;
+ const cyc=tAcc%5;const ph=cyc<2?0:cyc<2.5?-1:cyc<4.5?1:-1;if(ph!==phase){phase=ph;vmsBoards.forEach(v=>{const t=ph<0?null:v.texs[Math.min(ph,v.texs.length-1)];v.faceM.emissiveMap=t;v.faceM.emissiveIntensity=t?1.4:0;v.faceM.needsUpdate=true;});}
+ tileT+=dt;if(tileT>0.4){tileT=0;updTiles();}
+ R.render(S,C);}
+// start
+const s0=q.get('stage');await setStage(['51','52','F'].includes(s0)?s0:'51');
+setView(q.get('view')||'over');if(q.get('ui')==='min')setPanel(false);
+if(q.get('step')!==null&&stage!=='F')showStep(+q.get('step'),false,true);
+if(q.get('cam')){const c=q.get('cam').split(',').map(Number);C.position.set(c[0],c[1],c[2]);ctl.target.set(c[3],c[4],c[5]);ctl.update();}
+if(q.get('cut')){const [m,v]=q.get('cut').split(':');document.querySelector('#cut button[data-c="'+m+'"]').click();if(v){cutPos.value=v;updCut();updCutLbl();}camTween=null;if(q.get('cam')){const c=q.get('cam').split(',').map(Number);C.position.set(c[0],c[1],c[2]);ctl.target.set(c[3],c[4],c[5]);}}
+window.__api={view:v=>setView(v),go:k=>showStep(k,false,true),step:k=>showStep(k,false,false),stage:s=>setStage(s),cam:c=>{camTween=null;C.position.set(c[0],c[1],c[2]);ctl.target.set(c[3],c[4],c[5]);ctl.update();},cut:(m,v)=>{document.querySelector('#cut button[data-c="'+m+'"]').click();camTween=null;if(v!==undefined){cutPos.value=v;updCut();updCutLbl();}}};
+window.__ready=true;
+requestAnimationFrame(frame);
+setTimeout(()=>{const gl=R.getContext();const px=new Uint8Array(4);try{R.render(S,C);gl.readPixels(gl.drawingBufferWidth>>1,gl.drawingBufferHeight>>1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);}catch(e){}
+ if(px[0]+px[1]+px[2]===0&&!glErr.length){showErr('The 3D view is drawing black on this device. Try another browser, or send me a screenshot.');}},3000);
+};
+</script>
+</body>
+</html>
