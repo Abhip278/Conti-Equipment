@@ -168,7 +168,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261211j';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261216a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -319,7 +319,7 @@ function applySeq(now,animate){const prev=seqNow;seqNow=now;const ghostOn=docume
   else{if(!it.fading){it.mesh.visible=vis;it.mesh.position.y=0;}else if(!animate){endFade(it,vis);}}
   it.gh.visible=ghostOn&&now[0]<3&&cmpSK(it.born,next)===0&&!(it.gone&&cmpSK(it.gone,next)<=0);}
  for(const q of EQ)q.g.visible=cmpSK(q.born,now)<=0&&cmpSK(q.gone,now)>0;
- if(window.__twG)window.__twG.visible=!(now[0]===1&&now[1]<(seq.twStep||0));
+ if(window.__twG){const M_=window.__SQI||(window.__SQI=Object.fromEntries(SQ.items.map(it=>[it.e.id,it])));for(const sp of window.__twG.children){const it=M_[sp.userData.el];sp.visible=!!it&&cmpSK(it.born,now)<=0&&!(it.gone&&cmpSK(it.gone,now)<=0);}}
  // open excavations
  const act=[];const H=seq.holes;
  const stg=now[0]===1?'51':now[0]===2?'52':null;
@@ -552,10 +552,10 @@ let _dcl=0;function declutter(){const H=R.domElement.clientHeight||800,W=R.domEl
  for(const {sp,d} of L){const p=sp.position.clone().project(C);if(p.z>1||d>3200){sp.visible=false;continue;}const x=(p.x+1)/2*W,y=(1-p.y)/2*H,hw=sp.userData.aw*k/2+6,hh=k/2+4;const hit=boxes.some(b=>Math.abs(b[0]-x)<b[2]+hw&&Math.abs(b[1]-y)<b[3]+hh);sp.visible=!hit;if(!hit)boxes.push([x,y,hw,hh]);}}
 // T-wall section tags (small, world-scaled)
 const twG=new T.Group();S.add(twG);window.__twG=twG;
-for(const l of (seq.twlab||[])){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=256;c.height=72;
- x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect?x.roundRect(0,0,256,72,8):x.rect(0,0,256,72);x.fill();x.strokeStyle='#003F23';x.lineWidth=3;x.stroke();
- x.fillStyle='#1c2127';x.font='600 26px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.t,12,32);x.fillStyle='#55606b';x.font='20px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.s,12,60);
- const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(9,9*72/256,1);sp.position.set(l.x,l.h+2,-l.y);twG.add(sp);}
+for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=384;c.height=72;
+ x.fillStyle='rgba(255,255,255,.93)';x.beginPath();x.roundRect?x.roundRect(0,0,384,72,8):x.rect(0,0,384,72);x.fill();x.strokeStyle='#003F23';x.lineWidth=3;x.stroke();
+ x.fillStyle='#1c2127';x.font='600 28px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.t,12,32);x.fillStyle='#55606b';x.font='21px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.s,12,61);
+ const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;tt.anisotropy=4;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));const w=l.w||7;sp.scale.set(w,w*72/384,1);sp.position.set(l.x,l.h,-l.y);sp.userData.el=l.el;sp.visible=false;twG.add(sp);}
 // ---------------------------------------------------------------- vehicles
 const paints=[0xe8e8e6,0x1d1f22,0x8d9297,0x3a3f45,0x6e1f22,0x1f3b5e,0xb9bdc0,0xf2f2f0,0x24452f,0x5a5f66].map(c=>std(c,{roughness:0.32,metalness:0.35}));
 const glassM=std(0x1a2128,{roughness:0.08,metalness:0.85});const lampW=std(0xffffff,{emissive:lin(0xfff6e0),emissiveIntensity:0.4});const lampR=std(0x7a0d0d,{emissive:lin(0xb01818),emissiveIntensity:0.5});

@@ -40,7 +40,11 @@ main{padding-block:18px 40px}
 .seg button{border:0;background:none;padding:8px 14px;font-weight:600;font-size:14px;white-space:nowrap}
 .seg button+button{border-left:1px solid var(--rule)}
 .seg button[aria-pressed="true"]{background:var(--livery);color:#fff}
-.frame{position:relative;background:#cfd7d9;border:1px solid var(--rule);border-radius:10px;overflow:hidden;height:calc(100vh - 190px);min-height:520px}
+.frame{position:relative;background:#cfd7d9;border:1px solid var(--rule);border-radius:10px;overflow:hidden;height:calc(100vh - 150px);min-height:560px}
+/* 3D model uses the full window width, not the 1280px text column */
+html,body{overflow-x:hidden}
+#t-model{width:calc(100vw - 24px);max-width:none;position:relative;left:50%;transform:translateX(-50%)}
+#t-model .hint{max-width:1280px;margin-left:auto;margin-right:auto}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .hint{color:var(--ink-2);font-size:13px;margin:8px 0 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
@@ -180,7 +184,7 @@ function renderDetails(){const D=SEQ.details;if(!D)return;
  tbl('dtAb',null,D.abut.map(a=>[a[0],a[1]+' ('+a[2]+')']));
  tbl('dtSoe',null,D.soe.map(a=>[a[0],a[1]+' ('+a[2]+')']));
  tbl('dtTw',['Columns','Wall Sta','Top of wall EL'],D.twall.map(w=>[w.cols,w.ws0+' to '+w.ws1,w.tw0.toFixed(1)+' to '+w.tw1.toFixed(1)]));}
-fetch('seq.json?v=b20261211j').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');renderDetails();});
+fetch('seq.json?v=b20261216a').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');renderDetails();});
 function renderSteps(s){press('#seqSeg','s',s);const box=document.getElementById('steps');box.innerHTML='';
   const today=SEQ.today?SEQ.today[s]:undefined;
   SEQ.steps[s].forEach((st,i)=>{const b=document.createElement('button');b.className='srow'+(i===today?' today':'');
