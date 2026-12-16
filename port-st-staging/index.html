@@ -40,10 +40,13 @@ main{padding-block:18px 40px}
 .seg button{border:0;background:none;padding:8px 14px;font-weight:600;font-size:14px;white-space:nowrap}
 .seg button+button{border-left:1px solid var(--rule)}
 .seg button[aria-pressed="true"]{background:var(--livery);color:#fff}
-.frame{position:relative;background:#cfd7d9;border:1px solid var(--rule);border-radius:10px;overflow:hidden;height:calc(100vh - 150px);min-height:560px}
+.frame{position:relative;background:#cfd7d9;border:1px solid var(--rule);border-radius:10px;overflow:hidden;height:calc(100vh - 128px);min-height:620px}
 /* 3D model uses the full window width, not the 1280px text column */
 html,body{overflow-x:hidden}
-#t-model{width:calc(100vw - 24px);max-width:none;position:relative;left:50%;transform:translateX(-50%)}
+#t-model{width:calc(100vw - 8px);max-width:none;position:relative;left:50%;transform:translateX(-50%);margin-top:-14px}
+#t-model .frame{border-radius:6px}
+.fsbtn{position:absolute;top:10px;right:10px;z-index:5;background:#003F23;color:#fff;border:0;border-radius:6px;padding:7px 12px;font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;opacity:.92}
+.fsbtn:hover{opacity:1}
 #t-model .hint{max-width:1280px;margin-left:auto;margin-right:auto}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .hint{color:var(--ink-2);font-size:13px;margin:8px 0 0}
@@ -105,7 +108,7 @@ footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padd
 <main class="wrap">
   <section id="t-model">
     
-    <div class="frame"><iframe id="viewer" src="viewer.html?stage=51" title="Port St staging 3D model" allow="fullscreen"></iframe></div>
+    <div class="frame" id="vframe"><button class="fsbtn" id="fsbtn" type="button">Full screen</button><iframe id="viewer" src="viewer.html?stage=51" title="Port St staging 3D model" allow="fullscreen"></iframe></div>
     <p class="hint">Drag to orbit, scroll to zoom. Use the panel on the left for stage, steps, section cuts, camera views and drive-throughs.</p>
   </section>
 
@@ -184,7 +187,7 @@ function renderDetails(){const D=SEQ.details;if(!D)return;
  tbl('dtAb',null,D.abut.map(a=>[a[0],a[1]+' ('+a[2]+')']));
  tbl('dtSoe',null,D.soe.map(a=>[a[0],a[1]+' ('+a[2]+')']));
  tbl('dtTw',['Columns','Wall Sta','Top of wall EL'],D.twall.map(w=>[w.cols,w.ws0+' to '+w.ws1,w.tw0.toFixed(1)+' to '+w.tw1.toFixed(1)]));}
-fetch('seq.json?v=b20261216a').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');renderDetails();});
+fetch('seq.json?v=b20261216b').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');renderDetails();});
 function renderSteps(s){press('#seqSeg','s',s);const box=document.getElementById('steps');box.innerHTML='';
   const today=SEQ.today?SEQ.today[s]:undefined;
   SEQ.steps[s].forEach((st,i)=>{const b=document.createElement('button');b.className='srow'+(i===today?' today':'');
@@ -196,6 +199,11 @@ function renderSteps(s){press('#seqSeg','s',s);const box=document.getElementById
     if(st.src){const src=document.createElement('span');src.className='src';src.textContent=st.src;b.append(src);}
     b.onclick=()=>{showTab('model');goStage(s,i);};box.appendChild(b);});}
 document.querySelectorAll('#seqSeg button').forEach(b=>b.onclick=()=>renderSteps(b.dataset.s));
+</script>
+<script>
+(function(){const b=document.getElementById('fsbtn'),f=document.getElementById('vframe');if(!b||!f)return;
+b.addEventListener('click',()=>{const d=document;if(d.fullscreenElement){d.exitFullscreen();return;}(f.requestFullscreen||f.webkitRequestFullscreen||function(){}).call(f);});
+document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'Exit full screen':'Full screen';});})();
 </script>
 </body>
 </html>
