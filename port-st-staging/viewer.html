@@ -107,6 +107,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
    <label><input type="checkbox" id="tLab" checked>Street names</label>
    <label><input type="checkbox" id="tCars" checked>Traffic</label>
    <label><input type="checkbox" id="tCtx" checked>Surroundings</label>
+   <label><input type="checkbox" id="tUtil" checked>Drainage, utilities &amp; ITS</label>
   </div>
   <p class="note" style="margin-top:6px">Briefing marks shade closed lanes and work areas and float arrows over the open lanes.</p>
  </div>
@@ -168,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261216f';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261216g';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -556,6 +557,61 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
  x.fillStyle='rgba(255,255,255,.93)';x.beginPath();x.roundRect?x.roundRect(0,0,384,72,8):x.rect(0,0,384,72);x.fill();x.strokeStyle='#003F23';x.lineWidth=3;x.stroke();
  x.fillStyle='#1c2127';x.font='600 28px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.t,12,32);x.fillStyle='#55606b';x.font='21px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.s,12,61);
  const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;tt.anisotropy=4;const w=l.w||7;let sp;if(l.nx!==undefined){sp=new T.Mesh(new T.PlaneGeometry(w,w*72/384),new T.MeshBasicMaterial({map:tt,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));sp.position.set(l.x,l.h,-l.y);sp.lookAt(l.x+l.nx,l.h,-(l.y+l.ny));}else{sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(w,w*72/384,1);sp.position.set(l.x,l.h,-l.y);}sp.userData.el=l.el;sp.visible=false;twG.add(sp);}
+// ---------------------------------------------------------------- drainage structures (08_C tables) and existing utility appurtenances
+{let U={drain:[],ex:[]};try{U=await j('util.json');}catch(e){}
+ const gP=new T.Group(),gE=new T.Group(),gD=new T.Group(),gL=new T.Group();S.add(gP,gE,gD,gL);
+ const iron=std(0x26282b,{roughness:0.55,metalness:0.55}),conc=std(0xa29f98,{roughness:0.92}),red=std(0xb3261e,{roughness:0.5}),yel=std(0xd9a400,{roughness:0.6}),grn=std(0x3d6b45,{roughness:0.7}),gray=std(0x6c7075,{roughness:0.7});
+ const G_={CB:[new T.BoxGeometry(3.4,0.14,4.6),new T.BoxGeometry(2.4,0.2,3.6)],MH:[new T.CylinderGeometry(1.75,1.75,0.14,22),new T.CylinderGeometry(1.2,1.2,0.2,22)]};
+ function cast(par,k,x,y){const [f,l]=G_[k==='MH'?'MH':'CB'];const a=new T.Mesh(f,conc);a.position.set(x,0.05,-y);const b=new T.Mesh(l,iron);b.position.set(x,0.09,-y);a.receiveShadow=b.receiveShadow=true;par.add(a,b);return [a,b];}
+ function exObj(par,e){let m;if(e.k==='hyd'){const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(0.45,0.55,2.6,12),red);b.position.y=1.3;const c=new T.Mesh(new T.SphereGeometry(0.5,12,8),red);c.position.y=2.6;g.add(b,c);m=g;}
+  else if(e.k==='tb'){m=new T.Mesh(new T.BoxGeometry(2.4,4.2,1.6),gray);m.position.y=2.1;m.castShadow=true;}
+  else if(e.k==='hh'||e.k==='cm'){m=new T.Mesh(new T.BoxGeometry(2.2,0.18,3.2),e.k==='hh'?gray:iron);m.position.y=0.09;}
+  else if(e.k==='wv'||e.k==='gv'){m=new T.Mesh(new T.CylinderGeometry(0.42,0.42,0.18,12),e.k==='gv'?yel:iron);m.position.y=0.09;}
+  else{const g=new T.Group();cast(g,(e.k==='smh')?'MH':(e.k==='dcb'?'CB':'MH'),0,0);m=g;}
+  const w=new T.Group();w.add(m);w.position.set(e.x,0,-e.y);w.userData.hF=e.hF;par.add(w);return w;}
+ function tag(t,s,x,y,h,col){const c=document.createElement('canvas'),q=c.getContext('2d');c.width=360;c.height=70;q.fillStyle='rgba(255,255,255,.92)';q.beginPath();q.roundRect?q.roundRect(0,0,360,70,8):q.rect(0,0,360,70);q.fill();q.strokeStyle=col;q.lineWidth=4;q.stroke();
+  q.fillStyle='#1c2127';q.font='600 27px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';q.fillText(t,12,31);q.fillStyle='#55606b';q.font='20px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';q.fillText(s.slice(0,30),12,59);
+  const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(15,15*70/360,1);sp.position.set(x,h,-y);sp.userData.h0=h;gL.add(sp);return sp;}
+ const items=[];
+ for(const d of U.drain){const g=new T.Group();cast(g,d.k,0,0);g.position.set(d.x,0,-d.y);g.userData.hF=d.hF;gP.add(g);items.push({o:g,l:tag(d.n,'Proposed '+d.s,d.x,d.y,5,'#1f5fa8'),grp:'P',hF:d.hF,x:d.x,y:d.y});}
+ for(const e of U.ex){const o=exObj(e.demo?gD:gE,e);const nm=e.n.replace(' (to be removed)','');items.push({o,l:tag(nm,e.demo?'Removed in Stage 5.2':'Existing to remain',e.x,e.y,5,e.demo?'#b3261e':'#6c7075'),grp:e.demo?'D':'E',hF:e.hF,x:e.x,y:e.y});}
+
+ {const alu=std(0x9ea3a8,{roughness:0.4,metalness:0.65}),head=std(0x3a3d41,{roughness:0.5,metalness:0.4}),lens=std(0xfff7e0,{emissive:lin(0xfff1cc),emissiveIntensity:0.6});
+  for(const l of (U.light||[])){if(l.k==='hh'){const g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(2.0,0.16,3.0),gray);b.position.y=0.08;g.add(b);g.position.set(l.x,0,-l.y);gP.add(g);items.push({o:g,l:tag(l.n,'Proposed handhole',l.x,l.y,5,'#1f5fa8'),grp:'P',hF:l.hF,x:l.x,y:l.y});continue;}
+   const g=new T.Group();const base=new T.Mesh(new T.CylinderGeometry(1.1,1.2,2.5,12),conc);base.position.y=0.6;const pole=new T.Mesh(new T.CylinderGeometry(0.28,0.42,30,10),alu);pole.position.y=16.5;pole.castShadow=true;
+   const arm=new T.Mesh(new T.CylinderGeometry(0.16,0.16,8,8),alu);arm.rotation.z=Math.PI/2;arm.position.set(4,31,0);const hd=new T.Mesh(new T.BoxGeometry(2.6,0.5,1.2),head);hd.position.set(8.2,30.9,0);const ln=new T.Mesh(new T.BoxGeometry(2.2,0.08,0.9),lens);ln.position.set(8.2,30.62,0);
+   const arms=new T.Group();arms.add(arm,hd,ln);arms.rotation.y=l.a;g.add(base,pole,arms);g.position.set(l.x,0,-l.y);gP.add(g);items.push({o:g,l:tag('Light pole','30 ft pole, 8 ft davit arm',l.x,l.y,36,'#1f5fa8'),grp:'P',hF:l.hF,x:l.x,y:l.y,lh:36});}}
+
+ const gI=new T.Group();S.add(gI);
+ {const st=std(0xa9adb1,{roughness:0.45,metalness:0.6}),blk=std(0x1b1d20,{roughness:0.6}),cabM=std(0x8e959c,{roughness:0.55,metalness:0.35}),pv=std(0x1d2b4a,{roughness:0.3,metalness:0.5});
+  const dmsTex=t=>canvasTex(512,128,(x,w,h)=>{x.fillStyle='#0b0b0c';x.fillRect(0,0,w,h);x.fillStyle='#ffb21f';x.font='bold 46px monospace';x.textAlign='center';x.fillText('PORT STREET',w/2,52);x.font='bold 34px monospace';x.fillText(t,w/2,104);x.fillStyle='rgba(0,0,0,.55)';for(let i=0;i<w;i+=4)x.fillRect(i,0,1,h);for(let j=0;j<h;j+=4)x.fillRect(0,j,w,1);});
+  const add=(o,it,t,s,lh)=>{gI.add(o);items.push({o,l:tag(t,s,it.x,it.y,lh,'#7a3db8'),grp:'I',hF:it.hF,x:it.x,y:it.y,lh});};
+  let th=0;
+  for(const it of (U.its||[])){const g=new T.Group();g.position.set(it.x,0,-it.y);
+   if(it.k==='gantry'){const dx=it.x2-it.x,dy=it.y2-it.y,L=Math.hypot(dx,dy);th=Math.atan2(dy,dx);g.rotation.y=th;
+    for(const u of[0,L]){const p=new T.Mesh(new T.CylinderGeometry(0.75,0.85,25,14),st);p.position.set(u,12.5,0);p.castShadow=true;const f=new T.Mesh(new T.CylinderGeometry(1.8,1.8,1.2,16),conc);f.position.set(u,0.5,0);g.add(p,f);}
+    for(const [yy,zz] of[[21.2,-1.3],[21.2,1.3],[24.2,-1.3],[24.2,1.3]]){const c=new T.Mesh(new T.CylinderGeometry(0.2,0.2,L,8),st);c.rotation.z=Math.PI/2;c.position.set(L/2,yy,zz);c.castShadow=true;g.add(c);}
+    for(let u=0;u<=L;u+=5){const v=new T.Mesh(new T.BoxGeometry(0.18,3.0,2.6),st);v.position.set(u,22.7,0);g.add(v);}
+    add(g,it,'Sign structure','DMS span, ITS003',29);continue;}
+   if(it.k==='dms'){g.rotation.y=th;const b=new T.Mesh(new T.BoxGeometry(24,7.5,3.2),blk);b.position.y=17.3;b.castShadow=true;
+    const z=it.face*Math.sign(Math.sin(th)||1)*1.65;const f=new T.Mesh(new T.PlaneGeometry(22.5,6.4),new T.MeshBasicMaterial({map:dmsTex(it.n)}));f.position.set(0,17.3,z);if(z<0)f.rotation.y=Math.PI;
+    if(Math.cos(th)*0+1){}g.add(b,f);add(g,it,it.n,it.s,27);continue;}
+   if(it.k==='cctv'){const m=new T.Mesh(new T.CylinderGeometry(0.12,0.12,4,8),st);m.position.y=27;const d=new T.Mesh(new T.SphereGeometry(0.6,14,10),blk);d.position.y=28.8;g.add(m,d);add(g,it,it.n,it.s,33);continue;}
+   if(it.k==='tts'){g.rotation.y=th;const p=new T.Mesh(new T.BoxGeometry(2.4,1.6,0.5),std(0xe8e8e4,{roughness:0.5}));p.position.y=12.6;const rd=new T.Mesh(new T.CylinderGeometry(0.06,0.06,8.2,6),st);rd.position.y=17;g.add(p,rd);add(g,it,it.n,it.s,9.5);continue;}
+   if(it.k==='cab'){const pad=new T.Mesh(new T.BoxGeometry(5,0.6,3.6),conc);pad.position.y=0.3;const c=new T.Mesh(new T.BoxGeometry(3.6,5.6,2.4),cabM);c.position.y=3.4;c.castShadow=true;g.add(pad,c);add(g,it,it.n,it.s,9);continue;}
+   if(it.k==='disc'){const p=new T.Mesh(new T.CylinderGeometry(0.12,0.12,4.5,8),st);p.position.y=2.25;const b=new T.Mesh(new T.BoxGeometry(1.2,1.6,0.7),cabM);b.position.y=4.2;g.add(p,b);add(g,it,it.n,it.s,8);continue;}
+   if(it.k==='mvds'){const f=new T.Mesh(new T.CylinderGeometry(1.3,1.3,1.0,14),conc);f.position.y=0.5;const p=new T.Mesh(new T.CylinderGeometry(0.25,0.38,35,10),st);p.position.y=17.5;p.castShadow=true;
+    const r=new T.Mesh(new T.BoxGeometry(0.7,1.4,1.1),std(0xe6e6e2,{roughness:0.5}));r.position.set(-0.6,30,0);const a=new T.Mesh(new T.CylinderGeometry(0.06,0.06,3,6),blk);a.position.set(0,36.4,0);g.add(f,p,r,a);add(g,it,it.n,it.s,40);continue;}
+   if(it.k==='solar'){const p=new T.Mesh(new T.CylinderGeometry(0.15,0.2,14,8),st);p.position.y=7;const s=new T.Mesh(new T.BoxGeometry(2.4,0.1,1.8),pv);s.position.y=14.2;s.rotation.x=-0.6;g.add(p,s);add(g,it,it.n,it.s,18);continue;}
+   if(it.k==='sensor'){const d=new T.Mesh(new T.CylinderGeometry(0.33,0.33,0.06,14),blk);d.position.y=0.04;g.add(d);gI.add(g);items.push({o:g,l:null,grp:'I',hF:it.hF,x:it.x,y:it.y});continue;}}
+  const sensors=(U.its||[]).filter(i=>i.k==='sensor');if(sensors.length){const c=sensors.reduce((a,i)=>[a[0]+i.x/sensors.length,a[1]+i.y/sensors.length],[0,0]);items.push({o:new T.Group(),l:tag('In-pavement sensors ('+sensors.length+')','MVDS-PN-02, 16 ft typ.',c[0],c[1],5,'#7a3db8'),grp:'I',hF:0,x:c[0],y:c[1]});}}
+ let on=true;window.__util=s=>{const lift=(s==='52'||s==='F');gP.visible=on&&s!=='51';gD.visible=on&&s==='51';gE.visible=on;gI.visible=on&&s==='F';
+  for(const it of items){const h=lift?it.hF:0;it.o.position.y=h;if(it.l){it.l.position.y=h+(it.lh||5);it.l.userData.grp=it.grp;}}};
+ window.__utilStage='51';
+ setInterval(()=>{if(!on){gL.visible=false;return;}gL.visible=true;const s=window.__utilStage;for(const it of items){if(!it.l)continue;const vis=(it.grp==='P'?s!=='51':it.grp==='D'?s==='51':it.grp==='I'?s==='F':true);
+  const d=Math.hypot(C.position.x-it.x,C.position.z+it.y);it.l.visible=vis&&d<260;}},350);
+ const cb=document.getElementById('tUtil');if(cb)cb.onchange=e=>{on=e.target.checked;window.__util(window.__utilStage);};
+ window.__util('51');}
 // ---------------------------------------------------------------- vehicles
 const paints=[0xe8e8e6,0x1d1f22,0x8d9297,0x3a3f45,0x6e1f22,0x1f3b5e,0xb9bdc0,0xf2f2f0,0x24452f,0x5a5f66].map(c=>std(c,{roughness:0.32,metalness:0.35}));
 const glassM=std(0x1a2128,{roughness:0.08,metalness:0.85});const lampW=std(0xffffff,{emissive:lin(0xfff6e0),emissiveIntensity:0.4});const lampR=std(0x7a0d0d,{emissive:lin(0xb01818),emissiveIntensity:0.5});
@@ -643,7 +699,7 @@ async function loadMarks(st){if(!mkCache[st]){try{const r=await fetch('mk_'+st+'
  const mk=(v,i,m)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(v,3));bg.setIndex(new T.BufferAttribute(i,1));bg.computeVertexNormals();const me=new T.Mesh(bg,m);me.receiveShadow=true;me.renderOrder=1;return me;};
  const grp=new T.Group();grp.add(mk(vW,iW,mkMat.W));grp.add(mk(vY,iY,mkMat.Y));mkCache[st]=grp;}catch(e){console.log('marks',e);return;}}
  while(mkG.children.length)mkG.remove(mkG.children[0]);if(stage===st)mkG.add(mkCache[st]);}
-async function setStage(s){if(!tx.stages[s])return;stage=s;loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+async function setStage(s){if(!tx.stages[s])return;stage=s;window.__utilStage=s;if(window.__util)window.__util(s);loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  document.getElementById('sub').textContent={'51':'Stage 5.1 maintenance of traffic','52':'Stage 5.2 – traffic flipped (sketch)','F':'Final configuration'}[s];
  // restore all, then hide
  for(const k in all51){const im={drums:drums51,tcb:tcb51,att:att51,delin:delin51,posts:posts51}[k];hideInst(im,all51[k],false);if(k==='drums')hideInst(rings51,all51[k],false);}
