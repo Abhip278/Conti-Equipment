@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261216g';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261217a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -561,7 +561,7 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
 {let U={drain:[],ex:[]};try{U=await j('util.json');}catch(e){}
  const gP=new T.Group(),gE=new T.Group(),gD=new T.Group(),gL=new T.Group();S.add(gP,gE,gD,gL);
  const iron=std(0x26282b,{roughness:0.55,metalness:0.55}),conc=std(0xa29f98,{roughness:0.92}),red=std(0xb3261e,{roughness:0.5}),yel=std(0xd9a400,{roughness:0.6}),grn=std(0x3d6b45,{roughness:0.7}),gray=std(0x6c7075,{roughness:0.7});
- const G_={CB:[new T.BoxGeometry(3.4,0.14,4.6),new T.BoxGeometry(2.4,0.2,3.6)],MH:[new T.CylinderGeometry(1.75,1.75,0.14,22),new T.CylinderGeometry(1.2,1.2,0.2,22)]};
+ const G_={CB:[new T.BoxGeometry(4.6,0.14,3.4),new T.BoxGeometry(3.6,0.2,2.4)],MH:[new T.CylinderGeometry(1.75,1.75,0.14,22),new T.CylinderGeometry(1.2,1.2,0.2,22)]};
  function cast(par,k,x,y){const [f,l]=G_[k==='MH'?'MH':'CB'];const a=new T.Mesh(f,conc);a.position.set(x,0.05,-y);const b=new T.Mesh(l,iron);b.position.set(x,0.09,-y);a.receiveShadow=b.receiveShadow=true;par.add(a,b);return [a,b];}
  function exObj(par,e){let m;if(e.k==='hyd'){const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(0.45,0.55,2.6,12),red);b.position.y=1.3;const c=new T.Mesh(new T.SphereGeometry(0.5,12,8),red);c.position.y=2.6;g.add(b,c);m=g;}
   else if(e.k==='tb'){m=new T.Mesh(new T.BoxGeometry(2.4,4.2,1.6),gray);m.position.y=2.1;m.castShadow=true;}
@@ -573,7 +573,7 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
   q.fillStyle='#1c2127';q.font='600 27px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';q.fillText(t,12,31);q.fillStyle='#55606b';q.font='20px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';q.fillText(s.slice(0,30),12,59);
   const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(15,15*70/360,1);sp.position.set(x,h,-y);sp.userData.h0=h;gL.add(sp);return sp;}
  const items=[];
- for(const d of U.drain){const g=new T.Group();cast(g,d.k,0,0);g.position.set(d.x,0,-d.y);g.userData.hF=d.hF;gP.add(g);items.push({o:g,l:tag(d.n,'Proposed '+d.s,d.x,d.y,5,'#1f5fa8'),grp:'P',hF:d.hF,x:d.x,y:d.y});}
+ for(const d of U.drain){const g=new T.Group();if(d.k==='CO'){const c=new T.Mesh(new T.CylinderGeometry(0.45,0.45,0.35,14),iron);c.position.y=0.17;const p=new T.Mesh(new T.CylinderGeometry(1.0,1.0,0.12,16),conc);p.position.y=0.05;g.add(p,c);}else cast(g,d.k,0,0);g.rotation.y=(d.a||0)*Math.PI/180;g.position.set(d.x,0,-d.y);g.userData.hF=d.hF;gP.add(g);items.push({o:g,l:tag(d.n,'Proposed '+d.s,d.x,d.y,5,'#1f5fa8'),grp:'P',hF:d.hF,x:d.x,y:d.y});}
  for(const e of U.ex){const o=exObj(e.demo?gD:gE,e);const nm=e.n.replace(' (to be removed)','');items.push({o,l:tag(nm,e.demo?'Removed in Stage 5.2':'Existing to remain',e.x,e.y,5,e.demo?'#b3261e':'#6c7075'),grp:e.demo?'D':'E',hF:e.hF,x:e.x,y:e.y});}
 
  {const alu=std(0x9ea3a8,{roughness:0.4,metalness:0.65}),head=std(0x3a3d41,{roughness:0.5,metalness:0.4}),lens=std(0xfff7e0,{emissive:lin(0xfff1cc),emissiveIntensity:0.6});
