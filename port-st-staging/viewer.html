@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261219a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261219b';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -557,6 +557,19 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
  x.fillStyle='rgba(255,255,255,.93)';x.beginPath();x.roundRect?x.roundRect(0,0,384,72,8):x.rect(0,0,384,72);x.fill();x.strokeStyle='#003F23';x.lineWidth=3;x.stroke();
  x.fillStyle='#1c2127';x.font='600 28px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.t,12,32);x.fillStyle='#55606b';x.font='21px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';x.fillText(l.s,12,61);
  const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;tt.anisotropy=4;const w=l.w||7;let sp;if(l.nx!==undefined){sp=new T.Mesh(new T.PlaneGeometry(w,w*72/384),new T.MeshBasicMaterial({map:tt,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));sp.position.set(l.x,l.h,-l.y);sp.lookAt(l.x+l.nx,l.h,-(l.y+l.ny));}else{sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(w,w*72/384,1);sp.position.set(l.x,l.h,-l.y);}sp.userData.el=l.el;sp.visible=false;twG.add(sp);}
+
+// ---------------------------------------------------------------- 3D curbs (ALN02 proposed curb face/back, basemap existing curbs), per stage
+{const cM=new T.MeshStandardMaterial({color:0xc9c5bb,roughness:0.85});const cG={};let CJ=null;
+ const build=rs=>{const P=[],I=[];let n=0;const RV=0.5;
+  for(const r of rs){for(let k=0;k<r.length-1;k++){const a=r[k],b=r[k+1];
+   // top (face edge -> back edge) and the 6 in. face
+   const v=[[a[0],a[4]+RV,a[1]],[b[0],b[4]+RV,b[1]],[b[2],b[4]+RV,b[3]],[a[2],a[4]+RV,a[3]],[a[0],a[4]+0.02,a[1]],[b[0],b[4]+0.02,b[1]]];
+   for(const p of v)P.push(p[0],p[1],-p[2]);
+   I.push(n,n+1,n+2,n,n+2,n+3, n+4,n+5,n+1,n+4,n+1,n);n+=6;}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+  const m=new T.Mesh(g,cM);m.material.side=T.DoubleSide;m.receiveShadow=true;m.castShadow=false;return m;};
+ window.__curbs=async s=>{if(!CJ){try{CJ=await j('curbs.json');}catch(e){return;}}
+  for(const k in cG)cG[k].visible=false;if(!CJ[s])return;if(!cG[s]){cG[s]=build(CJ[s]);S.add(cG[s]);}cG[s].visible=true;};}
 // ---------------------------------------------------------------- drainage structures (08_C tables) and existing utility appurtenances
 {let U={drain:[],ex:[]};try{U=await j('util.json');}catch(e){}
  const gP=new T.Group(),gE=new T.Group(),gD=new T.Group(),gL=new T.Group();S.add(gP,gE,gD,gL);
@@ -604,6 +617,13 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
     const r=new T.Mesh(new T.BoxGeometry(0.7,1.4,1.1),std(0xe6e6e2,{roughness:0.5}));r.position.set(-0.6,30,0);const a=new T.Mesh(new T.CylinderGeometry(0.06,0.06,3,6),blk);a.position.set(0,36.4,0);g.add(f,p,r,a);add(g,it,it.n,it.s,40);continue;}
    if(it.k==='solar'){const p=new T.Mesh(new T.CylinderGeometry(0.15,0.2,14,8),st);p.position.y=7;const s=new T.Mesh(new T.BoxGeometry(2.4,0.1,1.8),pv);s.position.y=14.2;s.rotation.x=-0.6;g.add(p,s);add(g,it,it.n,it.s,18);continue;}
    if(it.k==='sensor'){const d=new T.Mesh(new T.CylinderGeometry(0.33,0.33,0.06,14),blk);d.position.y=0.04;g.add(d);gI.add(g);items.push({o:g,l:null,grp:'I',hF:it.hF,x:it.x,y:it.y});continue;}}
+
+  {const C_=U.comm||{};const lidM=std(0x3b3e42,{roughness:0.7,metalness:0.4}),ugM=new T.LineDashedMaterial({color:0xff8a1c,dashSize:3,gapSize:2,linewidth:2}),aerM=new T.LineBasicMaterial({color:0x111111}),wood=std(0x7a5a3a,{roughness:0.9});
+   for(const m of (C_.mh||[])){const g=new T.Group();g.position.set(m.x,0,-m.y);const f=new T.Mesh(new T.BoxGeometry(4.2,0.12,4.2),conc);f.position.y=0.04;const l=new T.Mesh(new T.CylinderGeometry(1.25,1.25,0.16,18),lidM);l.position.y=0.1;g.add(f,l);add(g,m,m.n,m.s,6);}
+   for(const r of (C_.ug||[])){const pts=r.p.map(q=>new T.Vector3(q[0],0.12,-q[1]));const ln=new T.Line(new T.BufferGeometry().setFromPoints(pts),ugM);ln.computeLineDistances();const g=new T.Group();g.add(ln);gI.add(g);items.push({o:g,l:null,grp:'I',hF:0,x:r.p[0][0],y:r.p[0][1]});}
+   for(const r of (C_.aer||[])){const pts=r.p.map(q=>new T.Vector3(q[0],24,-q[1]));const g=new T.Group();g.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),aerM));
+    for(let i=1;i<r.p.length-1;i++){const p=new T.Mesh(new T.CylinderGeometry(0.45,0.55,30,8),wood);p.position.set(r.p[i][0],15,-r.p[i][1]);g.add(p);}
+    gI.add(g);const mid=r.p[Math.floor(r.p.length/2)];items.push({o:g,l:tag('Aerial FOC (ES002)',r.s,mid[0],mid[1],27,'#7a3db8'),grp:'I',hF:0,x:mid[0],y:mid[1]});}}
   const sensors=(U.its||[]).filter(i=>i.k==='sensor');if(sensors.length){const c=sensors.reduce((a,i)=>[a[0]+i.x/sensors.length,a[1]+i.y/sensors.length],[0,0]);items.push({o:new T.Group(),l:tag('In-pavement sensors ('+sensors.length+')','MVDS-PN-02, 16 ft typ.',c[0],c[1],5,'#7a3db8'),grp:'I',hF:0,x:c[0],y:c[1]});}}
  let on=true;window.__util=s=>{const lift=(s==='52'||s==='F');gP.visible=on&&s!=='51';gD.visible=on&&s==='51';gE.visible=on;gI.visible=on&&s==='F';
   for(const it of items){const h=lift?it.hF:0;it.o.position.y=h;if(it.l){it.l.position.y=h+(it.lh||5);it.l.userData.grp=it.grp;}}};
@@ -699,7 +719,7 @@ async function loadMarks(st){if(!mkCache[st]){try{const r=await fetch('mk_'+st+'
  const mk=(v,i,m)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(v,3));bg.setIndex(new T.BufferAttribute(i,1));bg.computeVertexNormals();const me=new T.Mesh(bg,m);me.receiveShadow=true;me.renderOrder=1;return me;};
  const grp=new T.Group();grp.add(mk(vW,iW,mkMat.W));grp.add(mk(vY,iY,mkMat.Y));mkCache[st]=grp;}catch(e){console.log('marks',e);return;}}
  while(mkG.children.length)mkG.remove(mkG.children[0]);if(stage===st)mkG.add(mkCache[st]);}
-async function setStage(s){if(!tx.stages[s])return;stage=s;window.__utilStage=s;if(window.__util)window.__util(s);loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+async function setStage(s){if(!tx.stages[s])return;stage=s;if(window.__curbs)window.__curbs(s);window.__utilStage=s;if(window.__util)window.__util(s);loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  document.getElementById('sub').textContent={'51':'Stage 5.1 maintenance of traffic','52':'Stage 5.2 – traffic flipped (sketch)','F':'Final configuration'}[s];
  // restore all, then hide
  for(const k in all51){const im={drums:drums51,tcb:tcb51,att:att51,delin:delin51,posts:posts51}[k];hideInst(im,all51[k],false);if(k==='drums')hideInst(rings51,all51[k],false);}
