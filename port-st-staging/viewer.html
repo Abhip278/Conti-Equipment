@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261220a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261221a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -587,7 +587,7 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
   const tt=new T.CanvasTexture(c);tt.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:tt,transparent:true,depthTest:true}));sp.scale.set(15,15*70/360,1);sp.position.set(x,h,-y);sp.userData.h0=h;gL.add(sp);return sp;}
  const items=[];
  for(const d of U.drain){const g=new T.Group();if(d.k==='CO'){const c=new T.Mesh(new T.CylinderGeometry(0.45,0.45,0.35,14),iron);c.position.y=0.17;const p=new T.Mesh(new T.CylinderGeometry(1.0,1.0,0.12,16),conc);p.position.y=0.05;g.add(p,c);}else cast(g,d.k,0,0);g.rotation.y=(d.a||0)*Math.PI/180;g.position.set(d.x,0,-d.y);g.userData.hF=d.hF;gP.add(g);items.push({o:g,l:tag(d.n,'Proposed '+d.s,d.x,d.y,5,'#1f5fa8'),grp:'P',hF:d.hF,x:d.x,y:d.y});}
- for(const e of U.ex){const o=exObj(e.demo?gD:gE,e);const nm=e.n.replace(' (to be removed)','');items.push({o,l:tag(nm,e.demo?'Removed in Stage 5.2':'Existing to remain',e.x,e.y,5,e.demo?'#b3261e':'#6c7075'),grp:e.demo?'D':'E',hF:e.hF,x:e.x,y:e.y});}
+ for(const e of U.ex){const o=exObj(e.demo?gD:gE,e);const nm=e.n.replace(' (to be removed)','');items.push({o,l:tag(nm,e.demo?'Removed in Stage 5.2':'Existing to remain',e.x,e.y,5,e.demo?'#b3261e':'#6c7075'),grp:e.demo?'D':'E',hF:e.hF,x:e.x,y:e.y,v:e.v});}
 
  {const alu=std(0x9ea3a8,{roughness:0.4,metalness:0.65}),head=std(0x3a3d41,{roughness:0.5,metalness:0.4}),lens=std(0xfff7e0,{emissive:lin(0xfff1cc),emissiveIntensity:0.6});
   for(const l of (U.light||[])){if(l.k==='hh'){const g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(2.0,0.16,3.0),gray);b.position.y=0.08;g.add(b);g.position.set(l.x,0,-l.y);gP.add(g);items.push({o:g,l:tag(l.n,'Proposed handhole',l.x,l.y,5,'#1f5fa8'),grp:'P',hF:l.hF,x:l.x,y:l.y});continue;}
@@ -626,9 +626,9 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
     gI.add(g);const mid=r.p[Math.floor(r.p.length/2)];items.push({o:g,l:tag('Aerial FOC (ES002)',r.s,mid[0],mid[1],27,'#7a3db8'),grp:'I',hF:0,x:mid[0],y:mid[1]});}}
   const sensors=(U.its||[]).filter(i=>i.k==='sensor');if(sensors.length){const c=sensors.reduce((a,i)=>[a[0]+i.x/sensors.length,a[1]+i.y/sensors.length],[0,0]);items.push({o:new T.Group(),l:tag('In-pavement sensors ('+sensors.length+')','MVDS-PN-02, 16 ft typ.',c[0],c[1],5,'#7a3db8'),grp:'I',hF:0,x:c[0],y:c[1]});}}
  let on=true;window.__util=s=>{const lift=(s==='52'||s==='F');gP.visible=on&&s!=='51';gD.visible=on&&s==='51';gE.visible=on;gI.visible=on&&s==='F';
-  for(const it of items){const h=lift?it.hF:0;it.o.position.y=h;if(it.l){it.l.position.y=h+(it.lh||5);it.l.userData.grp=it.grp;}}};
+  for(const it of items){const h=lift?it.hF:0;it.o.position.y=h;if(it.v)it.o.visible=it.v.includes(s);if(it.l){it.l.position.y=h+(it.lh||5);it.l.userData.grp=it.grp;}}};
  window.__utilStage='51';
- setInterval(()=>{if(!on){gL.visible=false;return;}gL.visible=true;const s=window.__utilStage;for(const it of items){if(!it.l)continue;const vis=(it.grp==='P'?s!=='51':it.grp==='D'?s==='51':it.grp==='I'?s==='F':true);
+ setInterval(()=>{if(!on){gL.visible=false;return;}gL.visible=true;const s=window.__utilStage;for(const it of items){if(!it.l)continue;const vis=(it.grp==='P'?s!=='51':it.grp==='D'?s==='51':it.grp==='I'?s==='F':true)&&(!it.v||it.v.includes(s));
   const d=Math.hypot(C.position.x-it.x,C.position.z+it.y);it.l.visible=vis&&d<260;}},350);
  const cb=document.getElementById('tUtil');if(cb)cb.onchange=e=>{on=e.target.checked;window.__util(window.__utilStage);};
  window.__util('51');}
