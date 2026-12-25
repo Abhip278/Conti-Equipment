@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261221a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261225a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -535,7 +535,28 @@ const ctx=new T.Group();S.add(ctx);
 {const g=new T.CylinderGeometry(0.42,0.55,38,8).translate(0,19,0);const arm=new T.BoxGeometry(8,0.35,0.35).translate(0,35,0);const wood=std(0x6d5a45,{roughness:0.95});
  // poles that stand in the 5.2 / Final roadway are relocated by then: drawn in a group hidden in those stages
  const X=new Set(dev.polesX||[]);const keep=dev.poles.filter((p,i)=>!X.has(i)),mv=dev.poles.filter((p,i)=>X.has(i));const gX=new T.Group();ctx.add(gX);window.__polesX=gX;
- for(const [arr,par] of [[keep,ctx],[mv,gX]]){if(!arr.length)continue;inst(g,wood,arr,(o,d)=>o.position.set(d[0],0,-d[1]),null,par);inst(arm,wood,arr,(o,d)=>{o.position.set(d[0],0,-d[1]);o.rotation.y=Math.PI/2;},null,par);}}
+ for(const [arr,par] of [[keep,ctx],[mv,gX]]){if(!arr.length)continue;inst(g,wood,arr,(o,d)=>o.position.set(d[0],0,-d[1]),null,par);inst(arm,wood,arr,(o,d)=>{o.position.set(d[0],0,-d[1]);const k=dev.poles.indexOf(d);o.rotation.y=(dev.poleAng?dev.poleAng[k]:0)+Math.PI/2;},null,par);}
+ // overhead lines between the existing utility poles (basemap pole chain): 3 primaries on the crossarm, 1 communication cable lower down
+ if(dev.wires){const pw=[],cw=[],pwX=[],cwX=[];const ad=k=>{const a=(dev.poleAng[k]||0)+Math.PI/2;return [Math.cos(a),Math.sin(a)];};
+  const sag=(A,B,h,s,out)=>{const N=10;for(let q=0;q<N;q++){const t0=q/N,t1=(q+1)/N;const f=t=>[A[0]+(B[0]-A[0])*t,h-s*4*t*(1-t),-(A[1]+(B[1]-A[1])*t)];out.push(...f(t0),...f(t1));}};
+  for(const [i,j] of dev.wires){const a=dev.poles[i],b=dev.poles[j];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>260)continue;
+   const u=ad(i);let v=ad(j);if(u[0]*v[0]+u[1]*v[1]<0)v=[-v[0],-v[1]];const hid=X.has(i)||X.has(j);const P_=hid?pwX:pw,C_=hid?cwX:cw;
+   for(const o of [-3.6,-1.2,3.6])sag([a[0]+u[0]*o,a[1]+u[1]*o],[b[0]+v[0]*o,b[1]+v[1]*o],35.55,Math.max(0.5,L*0.022),P_);
+   sag([a[0]+u[0]*0.5,a[1]+u[1]*0.5],[b[0]+v[0]*0.5,b[1]+v[1]*0.5],25,Math.max(0.6,L*0.03),C_);}
+  const wl=(arr,col,par)=>{if(!arr.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(arr,3));par.add(new T.LineSegments(g,new T.LineBasicMaterial({color:col,transparent:true,opacity:0.85})));};
+  wl(pw,0x2b2b2b,ctx);wl(cw,0x111111,ctx);wl(pwX,0x2b2b2b,gX);wl(cwX,0x111111,gX);
+  const ins=new T.CylinderGeometry(0.18,0.22,0.9,6).translate(0,35.75,0);const insM=std(0x7a8c6e,{roughness:0.4});const ip=[];
+  for(const k of dev.poles.keys()){if(X.has(k))continue;const u=ad(k);for(const o of [-3.6,-1.2,3.6])ip.push([dev.poles[k][0]+u[0]*o,dev.poles[k][1]+u[1]*o]);}
+  inst(ins,insM,ip,(o,d)=>o.position.set(d[0],0,-d[1]),null,ctx);}}
+// existing roadside signs (basemap V-SIGN symbols): galvanized post + plate, face along the symbol's face line; hidden where a stage paves over them
+{if(dev.exsigns){const pg=new T.CylinderGeometry(0.09,0.09,9,6).translate(0,4.5,0),pm=std(0x9aa0a6,{metalness:0.6,roughness:0.45});
+ const pc=document.createElement('canvas');pc.width=96;pc.height=120;const x=pc.getContext('2d');x.fillStyle='#f4f4f2';x.fillRect(0,0,96,120);x.strokeStyle='#1d1d1d';x.lineWidth=6;x.strokeRect(7,7,82,106);x.fillStyle='#1d1d1d';for(let i=0;i<3;i++)x.fillRect(22,30+i*24,52,9);
+ const pt=new T.CanvasTexture(pc);pt.encoding=T.sRGBEncoding;const fm=new T.MeshStandardMaterial({map:pt,roughness:0.5}),bm=std(0x8d9399,{metalness:0.5,roughness:0.5});
+ const fg=new T.PlaneGeometry(2.5,3.1);const items=[];
+ for(const e of dev.exsigns){const g=new T.Group();g.position.set(e[0],0,-e[1]);g.rotation.y=e[2];const p=new T.Mesh(pg,pm);g.add(p);
+  const f=new T.Mesh(fg,fm);f.position.set(0,7.4,0.12);g.add(f);const b=new T.Mesh(fg,bm);b.rotation.y=Math.PI;b.position.set(0,7.4,0.1);g.add(b);ctx.add(g);items.push([g,e[3]]);
+  addPick(f,()=>['Existing sign','Existing roadside sign from the survey basemap (V-SIGN). Legend not shown on the basemap.']);}
+ window.__exs=s=>items.forEach(([g,v])=>g.visible=v.includes(s));window.__exs('51');}}
 {const meshT=canvasTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(200,205,210,1)';x.lineWidth=3;for(let i=-64;i<128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i+64,64);x.stroke();x.beginPath();x.moveTo(i+64,0);x.lineTo(i,64);x.stroke();}},{wrapS:RW,wrapT:RW});
  const pos=[],uv=[];const posts=[];
  for(const f of dev.fence){let acc=0;for(let i=0;i<f.length-1;i++){const a=f[i],b=f[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -719,7 +740,7 @@ async function loadMarks(st){if(!mkCache[st]){try{const r=await fetch('mk_'+st+'
  const mk=(v,i,m)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(v,3));bg.setIndex(new T.BufferAttribute(i,1));bg.computeVertexNormals();const me=new T.Mesh(bg,m);me.receiveShadow=true;me.renderOrder=1;return me;};
  const grp=new T.Group();grp.add(mk(vW,iW,mkMat.W));grp.add(mk(vY,iY,mkMat.Y));mkCache[st]=grp;}catch(e){console.log('marks',e);return;}}
  while(mkG.children.length)mkG.remove(mkG.children[0]);if(stage===st)mkG.add(mkCache[st]);}
-async function setStage(s){if(!tx.stages[s])return;stage=s;if(window.__curbs)window.__curbs(s);window.__utilStage=s;if(window.__util)window.__util(s);loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+async function setStage(s){if(!tx.stages[s])return;stage=s;if(window.__curbs)window.__curbs(s);if(window.__exs)window.__exs(s);window.__utilStage=s;if(window.__util)window.__util(s);loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  document.getElementById('sub').textContent={'51':'Stage 5.1 maintenance of traffic','52':'Stage 5.2 – traffic flipped (sketch)','F':'Final configuration'}[s];
  // restore all, then hide
  for(const k in all51){const im={drums:drums51,tcb:tcb51,att:att51,delin:delin51,posts:posts51}[k];hideInst(im,all51[k],false);if(k==='drums')hideInst(rings51,all51[k],false);}
