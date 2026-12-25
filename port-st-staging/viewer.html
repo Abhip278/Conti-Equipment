@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261225c';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261225d';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -548,6 +548,25 @@ const ctx=new T.Group();S.add(ctx);
   const ins=new T.CylinderGeometry(0.18,0.22,0.9,6).translate(0,35.75,0);const insM=std(0x7a8c6e,{roughness:0.4});const ip=[];
   for(const k of dev.poles.keys()){if(X.has(k))continue;const u=ad(k);for(const o of [-3.6,-1.2,3.6])ip.push([dev.poles[k][0]+u[0]*o,dev.poles[k][1]+u[1]*o]);}
   inst(ins,insM,ip,(o,d)=>o.position.set(d[0],0,-d[1]),null,ctx);}}
+// permanent traffic signal, Port St at Marlin St (PN-NS-502, SG008): mast-arm poles at the four corners, 12" 3-section heads over the lanes, street-name signs; Final configuration
+{if(dev.sig){const gS=new T.Group();ctx.add(gS);const pm=std(0x7c8086,{metalness:0.65,roughness:0.4}),hm=std(0x1b1c1e,{roughness:0.6}),bp=std(0x111111,{roughness:0.7});
+ const lens=[0xd8261c,0xe8a317,0x22b14c].map((c,i)=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i==2?0.9:0.12,roughness:0.3}));
+ const nc=document.createElement('canvas');const mk=t=>{nc.width=256;nc.height=64;const x=nc.getContext('2d');x.fillStyle='#0c6b3a';x.fillRect(0,0,256,64);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(4,4,248,56);x.fillStyle='#fff';x.font='bold 40px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,34);const tt=new T.CanvasTexture(nc);tt.encoding=T.sRGBEncoding;return new T.MeshStandardMaterial({map:tt,roughness:0.5,side:T.DoubleSide});};
+ for(const s of dev.sig){const g=new T.Group();g.position.set(s.p[0],0,-s.p[1]);gS.add(g);
+  const pole=new T.Mesh(new T.CylinderGeometry(0.42,0.6,24,12).translate(0,12,0),pm);g.add(pole);
+  const base=new T.Mesh(new T.CylinderGeometry(1.4,1.4,0.6,12).translate(0,0.3,0),std(0xb8b2a7,{roughness:0.9}));g.add(base);
+  const a=Math.atan2(-s.u[1],s.u[0]);const arm=new T.Mesh(new T.CylinderGeometry(0.22,0.34,s.L,10).rotateZ(Math.PI/2).translate(s.L/2,0,0),pm);arm.position.y=21;arm.rotation.y=a;g.add(arm);
+  const brace=new T.Mesh(new T.CylinderGeometry(0.08,0.08,9,6).rotateZ(Math.PI/2-0.32).translate(4.2,0,0),pm);brace.position.y=22.3;brace.rotation.y=a;g.add(brace);
+  const fa=Math.atan2(s.f[0],-s.f[1]);
+  for(const t of s.heads){const h=new T.Group();h.position.set(s.u[0]*t,18.4,-s.u[1]*t);h.rotation.y=Math.atan2(s.f[0],s.f[1]*-1)+0;
+   h.lookAt(s.u[0]*t+s.f[0]*10,18.4,-(s.u[1]*t+s.f[1]*10));h.position.set(s.u[0]*t,18.4,-s.u[1]*t);
+   h.add(new T.Mesh(new T.BoxGeometry(1.15,3.5,0.9),hm));const b=new T.Mesh(new T.BoxGeometry(2.0,4.3,0.08),bp);b.position.z=-0.5;h.add(b);
+   for(let i=0;i<3;i++){const l=new T.Mesh(new T.CircleGeometry(0.4,14),lens[i]);l.position.set(0,1.1-i*1.1,0.46);h.add(l);const v=new T.Mesh(new T.CylinderGeometry(0.45,0.45,0.5,10,1,true,0,Math.PI).rotateX(Math.PI/2),hm);v.position.set(0,1.1-i*1.1+0.15,0.7);h.add(v);}
+   const hg=new T.Group();hg.add(h);g.add(hg);const hang=new T.Mesh(new T.CylinderGeometry(0.06,0.06,0.9,6),pm);hang.position.set(s.u[0]*t,20.5,-s.u[1]*t);g.add(hang);
+   addPick(h.children[0],()=>['Signal head','12" 3-section vehicle head over the '+s.for+' approach. Port St at Marlin St, signal ID PN-NS-502 (SG008).']);}
+  const nsg=new T.Mesh(new T.PlaneGeometry(7,1.6),mk(s.nm));const ts=Math.min(10,s.L*0.25);nsg.position.set(s.u[0]*ts,22.6,-s.u[1]*ts);nsg.lookAt(s.u[0]*ts+s.f[0]*10,22.6,-(s.u[1]*ts+s.f[1]*10));g.add(nsg);
+  addPick(pole,()=>['Traffic signal mast-arm pole','Port St at Marlin St (PN-NS-502), controls '+s.for+'. Mast arm about '+Math.round(s.L)+' ft. Locations scaled from SG008 registered to the ALN02 curbs (a few ft tolerance); foundations per the structural drawings.']);}
+ window.__sig=st=>gS.visible=(st==='F');window.__sig('51');}}
 // existing roadside signs (basemap V-SIGN symbols): galvanized post + plate, face along the symbol's face line; hidden where a stage paves over them
 {if(dev.exsigns){const pg=new T.CylinderGeometry(0.09,0.09,9,6).translate(0,4.5,0),pm=std(0x9aa0a6,{metalness:0.6,roughness:0.45});
  const pc=document.createElement('canvas');pc.width=96;pc.height=120;const x=pc.getContext('2d');x.fillStyle='#f4f4f2';x.fillRect(0,0,96,120);x.strokeStyle='#1d1d1d';x.lineWidth=6;x.strokeRect(7,7,82,106);x.fillStyle='#1d1d1d';for(let i=0;i<3;i++)x.fillRect(22,30+i*24,52,9);
@@ -740,7 +759,7 @@ async function loadMarks(st){if(!mkCache[st]){try{const r=await fetch('mk_'+st+'
  const mk=(v,i,m)=>{const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(v,3));bg.setIndex(new T.BufferAttribute(i,1));bg.computeVertexNormals();const me=new T.Mesh(bg,m);me.receiveShadow=true;me.renderOrder=1;return me;};
  const grp=new T.Group();grp.add(mk(vW,iW,mkMat.W));grp.add(mk(vY,iY,mkMat.Y));mkCache[st]=grp;}catch(e){console.log('marks',e);return;}}
  while(mkG.children.length)mkG.remove(mkG.children[0]);if(stage===st)mkG.add(mkCache[st]);}
-async function setStage(s){if(!tx.stages[s])return;stage=s;if(window.__curbs)window.__curbs(s);if(window.__exs)window.__exs(s);window.__utilStage=s;if(window.__util)window.__util(s);loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+async function setStage(s){if(!tx.stages[s])return;stage=s;if(window.__curbs)window.__curbs(s);if(window.__exs)window.__exs(s);if(window.__sig)window.__sig(s);window.__utilStage=s;if(window.__util)window.__util(s);loadMarks(s);if(window.__polesX)window.__polesX.visible=s==='51';if(window.__parS)window.__parS.visible=s==='51';if(window.__slopeS)window.__slopeS.visible=s==='51';setLift(s==='52'||s==='F');document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  document.getElementById('sub').textContent={'51':'Stage 5.1 maintenance of traffic','52':'Stage 5.2 – traffic flipped (sketch)','F':'Final configuration'}[s];
  // restore all, then hide
  for(const k in all51){const im={drums:drums51,tcb:tcb51,att:att51,delin:delin51,posts:posts51}[k];hideInst(im,all51[k],false);if(k==='drums')hideInst(rings51,all51[k],false);}
