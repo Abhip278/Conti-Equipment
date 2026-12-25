@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261225a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261225b';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -650,7 +650,7 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
   for(const it of items){const h=lift?it.hF:0;it.o.position.y=h;if(it.v)it.o.visible=it.v.includes(s);if(it.l){it.l.position.y=h+(it.lh||5);it.l.userData.grp=it.grp;}}};
  window.__utilStage='51';
  setInterval(()=>{if(!on){gL.visible=false;return;}gL.visible=true;const s=window.__utilStage;for(const it of items){if(!it.l)continue;const vis=(it.grp==='P'?s!=='51':it.grp==='D'?s==='51':it.grp==='I'?s==='F':true)&&(!it.v||it.v.includes(s));
-  const d=Math.hypot(C.position.x-it.x,C.position.z+it.y);it.l.visible=vis&&d<260;}},350);
+  const d=Math.hypot(C.position.x-it.x,C.position.z+it.y);it.l.visible=vis&&d<170;}},350);
  const cb=document.getElementById('tUtil');if(cb)cb.onchange=e=>{on=e.target.checked;window.__util(window.__utilStage);};
  window.__util('51');}
 // ---------------------------------------------------------------- vehicles
