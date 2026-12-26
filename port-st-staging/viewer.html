@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261225k';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261226a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -565,8 +565,8 @@ const ctx=new T.Group();S.add(ctx);
    const hg=new T.Group();hg.add(h);g.add(hg);const hang=new T.Mesh(new T.CylinderGeometry(0.06,0.06,0.9,6),pm);hang.position.set(s.u[0]*t,20.5,-s.u[1]*t);g.add(hang);
    addPick(h.children[0],()=>['Signal head','12" 3-section vehicle head over the '+s.for+' approach. Port St at Marlin St, signal ID PN-NS-502 (SG008).']);}
   const nsg=new T.Mesh(new T.PlaneGeometry(7,1.6),mk(s.nm));const ts=Math.min(10,s.L*0.25);nsg.position.set(s.u[0]*ts,22.6,-s.u[1]*ts);nsg.lookAt(s.u[0]*ts+s.f[0]*10,22.6,-(s.u[1]*ts+s.f[1]*10));g.add(nsg);
-  addPick(pole,()=>['Traffic signal mast-arm pole','Port St at Marlin St (PN-NS-502), controls '+s.for+'. Mast arm about '+Math.round(s.L)+' ft. Locations scaled from SG008 registered to the ALN02 curbs (a few ft tolerance); foundations per the structural drawings.']);}
- window.__sig=st=>gS.visible=(st==='F');window.__sig('51');}}
+  addPick(pole,()=>['Traffic signal mast-arm pole','Port St at Marlin St (PN-NS-502), shown in all stages, controls '+s.for+'. Mast arm about '+Math.round(s.L)+' ft. Locations scaled from SG008 registered to the ALN02 curbs (a few ft tolerance); foundations per the structural drawings.']);}
+ window.__sig=st=>gS.visible=true;window.__sig('51');}}
 // existing roadside signs (basemap V-SIGN symbols): galvanized post + plate, face along the symbol's face line; hidden where a stage paves over them
 {if(dev.exsigns){const pg=new T.CylinderGeometry(0.09,0.09,9,6).translate(0,4.5,0),pm=std(0x9aa0a6,{metalness:0.6,roughness:0.45});
  const pc=document.createElement('canvas');pc.width=96;pc.height=120;const x=pc.getContext('2d');x.fillStyle='#f4f4f2';x.fillRect(0,0,96,120);x.strokeStyle='#1d1d1d';x.lineWidth=6;x.strokeRect(7,7,82,106);x.fillStyle='#1d1d1d';for(let i=0;i<3;i++)x.fillRect(22,30+i*24,52,9);
