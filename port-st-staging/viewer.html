@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261226g';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261226h';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -820,7 +820,7 @@ function frameBody(now){const dt=Math.min((now-last)/1000,0.1);last=now;tAcc+=dt
  if(++_dcl%8===0&&labG.visible)declutter();
  if(camTween){camTween.t=Math.min(1,camTween.t+dt/1.4);const e=camTween.t<.5?2*camTween.t*camTween.t:1-Math.pow(-2*camTween.t+2,2)/2;C.position.lerpVectors(camTween.p0,camTween.p1,e);ctl.target.lerpVectors(camTween.t0,camTween.t1,e);if(camTween.t>=1)camTween=null;}
  for(let i=anim.length-1;i>=0;i--){const a=anim[i];a.t=Math.min(1,a.t+dt/1.3);const e=1-Math.pow(1-a.t,3);const it=a.it;const y0=a.y0??(a.y0=it.mesh.position.y);if(a.mode==='in'){it.fmat.opacity=e;it.mesh.position.y=y0*(1-e);}else{it.fmat.opacity=1-e;}if(a.t>=1){anim.splice(i,1);it.fading=null;it.mesh.material=it.omat;it.mesh.position.y=0;it.mesh.visible=a.mode==='in';}}
- riders.forEach(r=>{if(!reduce||r===ride){r.t+=r.v*1.467*dt/r.L;if(!(r.t<0.996))r.t=0;}place(r);});
+ riders.forEach(r=>{if(!reduce||r===ride){let f=1;if(r.p&&r.q){const hx=r.q.x-r.p.x,hz=r.q.z-r.p.z,hl=Math.hypot(hx,hz)||1;for(const o of riders){if(o===r||!o.p||!o.o.visible)continue;const dx=o.p.x-r.p.x,dz=o.p.z-r.p.z,a=(dx*hx+dz*hz)/hl;if(a<=0||a>60)continue;const lat=Math.abs(dx*hz-dz*hx)/hl;if(lat<6.5&&Math.abs(o.p.y-r.p.y)<8){f=Math.min(f,Math.max(0,(a-28)/32));}}}r.t+=f*r.v*1.467*dt/r.L;if(!(r.t<0.996))r.t=0;}place(r);});
  if(ride&&ride.p){const p=ride.p,q2=ride.q,d=new V(q2.x-p.x,0,q2.z-p.z).normalize();C.position.lerp(new V(p.x-d.x*48,p.y+15,p.z-d.z*48),0.1);lk.lerp(new V(p.x+d.x*90,p.y+3,p.z+d.z*90),0.15);C.lookAt(lk);ctl.target.copy(lk);}
  else if(mode!=='orbit'){const sp=(keys['shift']?4:1)*(mode==='walk'?12:90);const f=new V(Math.sin(look.yaw),0,-Math.cos(look.yaw)),rgt=new V(Math.cos(look.yaw),0,Math.sin(look.yaw));const mv=new V();
   if(keys['w']||keys['arrowup']||padState.f)mv.add(f);if(keys['s']||keys['arrowdown']||padState.b)mv.sub(f);if(keys['d']||keys['arrowright']||padState.r)mv.add(rgt);if(keys['a']||keys['arrowleft']||padState.l)mv.sub(rgt);
