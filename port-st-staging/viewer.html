@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #sTitle{font-weight:650;font-size:14px;margin:8px 0 2px}
 .today{margin:6px 0 0;font-size:12px;color:#7a3a0c}
 .today.now{font-weight:600}
-@media(max-width:640px){.panel{top:auto;bottom:10px;left:10px;max-height:48vh}#show{top:auto;bottom:12px}#info{bottom:auto;top:10px}#legend{display:none!important}}
+@media(max-width:640px){.panel{top:auto;bottom:10px;left:10px;max-height:48vh}#show{top:10px;bottom:auto}#info{bottom:auto;top:52px}#legend{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261226v';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261226w';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -838,7 +838,7 @@ function frameBody(now){const dt=Math.min((now-last)/1000,0.1);last=now;tAcc+=dt
  R.render(S,C);}
 // start
 const s0=q.get('stage');await setStage(['51','52','F'].includes(s0)?s0:'51');
-setView(q.get('view')||'over');if(q.get('ui')==='min')setPanel(false);
+setView(q.get('view')||'over');if(q.get('ui')==='min'||(innerWidth<600&&q.get('ui')!=='full'))setPanel(false);
 if(q.get('step')!==null&&stage!=='F')showStep(+q.get('step'),false,true);
 if(q.get('cam')){const c=q.get('cam').split(',').map(Number);C.position.set(c[0],c[1],c[2]);ctl.target.set(c[3],c[4],c[5]);ctl.update();}
 if(q.get('cut')){const [m,v]=q.get('cut').split(':');document.querySelector('#cut button[data-c="'+m+'"]').click();if(v){cutPos.value=v;updCut();updCutLbl();}camTween=null;if(q.get('cam')){const c=q.get('cam').split(',').map(Number);C.position.set(c[0],c[1],c[2]);ctl.target.set(c[3],c[4],c[5]);}}
