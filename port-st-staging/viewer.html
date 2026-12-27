@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261227p';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261227q';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -429,7 +429,14 @@ const FL=(()=>{
   const bm=new T.Group();bm.position.set(-6.0,5.6,1.3);bm.rotation.z=0.42;g.add(bm);bm.add(body([[0,-0.9],[0,0.9],[22,0.7],[22,-0.7]],1.9,M.yel,{spline:false,bevel:0.15}));
   B(bm,9,0.9,1.4,M.yel,24,0,0);const fk=new T.Group();fk.position.set(28.6,0,0);fk.rotation.z=-0.42;bm.add(fk);B(fk,0.4,4,4.6,M.blk,0,0,0);for(const z of[-1.6,1.6])B(fk,5,0.25,0.5,M.blk,2.4,-1.9,z);
   logo(g,1.0,3.6,3.32,3.4,false,1);wheels(g,[-5.0,4.6],3.3,2.0,1.6,M.yel);return g;}
- return {M,telehandler,body,wheel,wheels,sedan,suv,van,pickup,semi,boxT,cab,utility,dumpT,lowboyT,excavator,loader,roller,skid,lightTower,conex,office,johnny,genset,mats,pipes,logo,CG};
+ function craneDetail(h){// operator cab, counterweight, gantry and walkway for the crawler crane house (house box 18x6.5x12 at x -3)
+  const cb=body([[3.6,1.0],[3.6,8.6],[4.4,9.2],[8.4,9.0],[9.4,5.0],[9.4,1.0]],4.4,M.white,{spline:false,bevel:0.2});cb.position.z=-7.6;h.add(cb);
+  for(const s_ of[-1,1])B(h,4.6,4.0,0.06,M.glass,6.2,6.6,-7.6+s_*2.22);const fg=B(h,0.06,4.2,3.8,M.glass,9.0,6.8,-7.6);fg.rotation.z=0.22;
+  h.add(Object.assign(body([[-21.5,0.2],[-22.2,2.2],[-21.5,6.4],[-12.4,6.6],[-12.4,0.2]],11.6,M.gry,{bevel:0.35}),{}));logoEnd(h,-22.3,3.4,0,6.5,true,-1);
+  for(const s_ of[-1,1]){const a=B(h,0.6,11,0.6,M.steel,-6,11.5,s_*4.2,0,0.35);const b2=B(h,0.6,9,0.6,M.steel,-1,10.8,s_*4.2,0,-0.25);}B(h,0.8,0.8,9,M.steel,-4.0,16.4,0);
+  B(h,14,0.2,2.2,M.steel,-4,6.65,7.2);for(let x=-10;x<=2;x+=4)B(h,0.1,2.4,0.1,M.steel,x,7.9,8.2);B(h,14,0.1,0.1,M.steel,-4,9.1,8.2);
+  B(h,1.2,0.5,1.2,M.amber,-1,6.9,-3);}
+ return {M,craneDetail,telehandler,body,wheel,wheels,sedan,suv,van,pickup,semi,boxT,cab,utility,dumpT,lowboyT,excavator,loader,roller,skid,lightTower,conex,office,johnny,genset,mats,pipes,logo,CG};
 })();
 /*FLEETEND*/
 // ---------------------------------------------------------------- equipment (illustrative, shown on the steps where it works)
@@ -454,7 +461,7 @@ const EQ=[];
   pump(aim){const g=new T.Group();/*FLX*/{const c_=FL.cab(0xf3f3ef,{stack:false,axles:0,frameL:30,frameX:0});c_.position.x=3;g.add(c_);}/*FLXE*//*PUMPOLD*/B(g,22,3,7,gry,0,4,0);
    for(const x of[-8,-4,10])for(const z of[-3.6,3.6])Cy(g,1.8,1.4,blk,x,1.8,z).rotation.x=Math.PI/2;
    const turret=new T.Group();turret.position.set(-5,6,0);g.add(turret);g.userData.turret=turret;return g;},
-  crane(){const g=new T.Group();tracks(g,26,19);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,18,6.5,12,/*FLX*/FL.M.green/*FLXE*/,-3,3.3,0);/*FLX*/FL.logo(h,-3,3.6,6.03,8,true);/*FLXE*/B(h,5,6,4,glass,6,5.5,-5);B(h,6,6,11,gry,-12.5,3,0);
+  crane(){const g=new T.Group();tracks(g,26,19);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,18,6.5,12,/*FLX*/FL.M.green/*FLXE*/,-3,3.3,0);/*FLX*/FL.logo(h,-3,3.6,6.03,8,true);/*FLXE*//*FLX*/FL.craneDetail(h);/*FLXE*//*CRANEOLD*/
    const boom=lattice(110,4.5,stl);boom.position.set(5,5,0);h.add(boom);g.userData.boom=boom;g.userData.head=h;return g;}};
  /*FLX*/MK.excavator=()=>FL.excavator();MK.dump=()=>FL.dumpT().g;MK.telehandler=()=>FL.telehandler();/*FLXE*/for(const e of seq.equip){const mk=MK[e.t];if(!mk)continue;const g=(e.t==='drill'&&/Bent 11/.test(e.n||''))?mk(true):mk();   /* low-headroom rig under Span 11/12 */const yaw=e.yaw*Math.PI/180;
   g.position.set(e.p[0],e.p[2],-e.p[1]);
