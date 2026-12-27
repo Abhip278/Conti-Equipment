@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261227l';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261227m';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -313,19 +313,19 @@ const FL=(()=>{
  function rock(g,xr,xf,r,W,y){const L=xf-xr-2*r-0.6;for(const s_ of[-1,1])B(g,L,0.35,0.12,M.trim,(xr+xf)/2,y,s_*(W/2+0.02));}
  // ---------------- passenger cars
  function sedan(p){const g=new T.Group();const W=6.1;
-  g.add(body([[-7.8,1.0],[-7.9,2.4],[-7.4,3.1],[-5.6,3.32],[3.0,3.42],[7.0,3.0],[7.85,2.3],[7.7,1.0]],W,p,{taper:0.22}));
+  g.add(body([[-7.6,0.8],[-7.95,1.6],[-7.9,2.5],[-7.6,3.05],[-6.5,3.3],[3.0,3.42],[6.2,3.15],[7.5,2.85],[7.9,2.2],[7.85,1.2],[7.5,0.8]],W,p,{taper:0.2,spline:false,bevel:0.3}));
   gh(g,[[-5.7,3.3],[-3.9,4.55],[0.9,4.6],[3.1,3.38]],W-0.25,0.22,p,[-1.3]);
   rock(g,-4.7,4.6,1.08,W,1.15);
-  arches(g,[-4.7,4.6],W/2-0.35,1.08);wheels(g,[-4.7,4.6],W/2-0.5,1.08);lamps(g,7.72,-7.84,2.45,W/2,1.0);mirrors(g,2.4,3.6,W/2-0.3);return {g,len:15.6};}
+  arches(g,[-4.7,4.6],W/2-0.12,1.08);wheels(g,[-4.7,4.6],W/2-0.2,1.08);lamps(g,7.72,-7.84,2.45,W/2,1.0);mirrors(g,2.4,3.6,W/2-0.3);return {g,len:15.6};}
  function suv(p){const g=new T.Group();const W=6.5;
-  g.add(body([[-8.2,1.2],[-8.25,3.4],[-8.0,4.0],[3.5,4.05],[7.6,3.6],[8.25,2.8],[8.1,1.2]],W,p,{taper:0.2}));
+  g.add(body([[-8.0,1.0],[-8.3,2.0],[-8.25,3.5],[-8.0,4.0],[3.5,4.05],[6.8,3.78],[8.0,3.4],[8.3,2.6],[8.25,1.4],[7.9,1.0]],W,p,{taper:0.18,spline:false,bevel:0.32}));
   gh(g,[[-8.0,3.95],[-7.75,5.75],[1.4,5.75],[3.55,4.0]],W-0.2,0.14,p,[-4.6,-1.4,-7.6]);
   rock(g,-5.0,5.0,1.3,W,1.4);B(g,9,0.12,0.12,M.steel,-2.6,6.15,1.9);B(g,9,0.12,0.12,M.steel,-2.6,6.15,-1.9);
-  arches(g,[-5.0,5.0],W/2-0.3,1.3);wheels(g,[-5.0,5.0],W/2-0.5,1.3,0.85);lamps(g,8.2,-8.24,3.2,W/2,1.0);mirrors(g,2.9,4.4,W/2-0.25);return {g,len:16.4};}
+  arches(g,[-5.0,5.0],W/2-0.12,1.3);wheels(g,[-5.0,5.0],W/2-0.2,1.3,0.85);lamps(g,8.2,-8.24,3.2,W/2,1.0);mirrors(g,2.9,4.4,W/2-0.25);return {g,len:16.4};}
  function van(p){const g=new T.Group();const W=6.7;
-  g.add(body([[-8.6,1.2],[-8.7,4.2],[5.6,4.25],[8.2,3.4],[8.6,2.6],[8.5,1.2]],W,p,{taper:0.18}));
+  g.add(body([[-8.4,1.0],[-8.75,2.2],[-8.7,4.2],[5.6,4.25],[7.6,3.75],[8.5,3.0],[8.6,1.8],[8.3,1.0]],W,p,{taper:0.16,spline:false,bevel:0.32}));
   gh(g,[[-8.6,4.15],[-8.4,6.3],[2.0,6.3],[5.6,4.2]],W-0.15,0.1,p,[-5.0,-0.8,-8.3]);
-  rock(g,-5.6,5.4,1.25,W,1.35);arches(g,[-5.6,5.4],W/2-0.3,1.25);wheels(g,[-5.6,5.4],W/2-0.5,1.25,0.8);lamps(g,8.55,-8.72,3.4,W/2,1.0);mirrors(g,4.4,4.6,W/2-0.25);return {g,len:17.2};}
+  rock(g,-5.6,5.4,1.25,W,1.35);arches(g,[-5.6,5.4],W/2-0.12,1.25);wheels(g,[-5.6,5.4],W/2-0.2,1.25,0.8);lamps(g,8.55,-8.72,3.4,W/2,1.0);mirrors(g,4.4,4.6,W/2-0.25);return {g,len:17.2};}
  // pickup: crew cab, optional work-truck kit
  function pickup(p,o={}){const g=new T.Group();const W=6.9,L=20.5;
   g.add(body([[-10.2,1.6],[-10.25,4.3],[-3.4,4.35],[-3.3,4.7],[4.9,4.75],[9.6,4.45],[10.3,3.4],[10.2,1.6]],W,p,{taper:0.12,spline:false,bevel:0.3}));
@@ -333,7 +333,7 @@ const FL=(()=>{
   B(g,6.8,0.15,W-0.9,M.blk,-6.8,4.32,0);for(const s_ of[-1,1])B(g,6.9,0.5,0.25,p,-6.8,4.45,s_*(W/2-0.12));B(g,0.25,0.5,W-0.2,p,-10.1,4.45,0);
   B(g,0.6,1.3,W+0.1,M.chrome,10.15,2.5,0);B(g,0.6,0.9,W+0.1,M.trim,-10.25,2.0,0);B(g,0.12,1.4,W-2.2,M.trim,10.32,3.6,0);
   rock(g,-6.6,6.4,1.45,W,1.8);
-  arches(g,[-6.6,6.4],W/2-0.25,1.45);wheels(g,[-6.6,6.4],W/2-0.45,1.45,0.95);lamps(g,10.25,-10.3,3.7,W/2,1.1);mirrors(g,3.6,5.4,W/2-0.2);
+  arches(g,[-6.6,6.4],W/2-0.1,1.45);wheels(g,[-6.6,6.4],W/2-0.15,1.45,0.95);lamps(g,10.25,-10.3,3.7,W/2,1.1);mirrors(g,3.6,5.4,W/2-0.2);
   if(o.work){B(g,1.6,0.45,0.5,M.amber,0.0,7.25,0);
    B(g,1.6,1.4,W-0.7,M.steel,-4.4,5.0,0);
    for(const s_ of[-1,1]){B(g,9.6,0.12,0.12,M.steel,-6.4,6.9,s_*(W/2-0.4));for(const x of[-10,-3.9])B(g,0.15,2.6,0.15,M.steel,x,5.6,s_*(W/2-0.4));}
@@ -383,10 +383,10 @@ const FL=(()=>{
   B(g,L*0.7,1.4,Wd-1.2,M.gry,0,2.4,0);}
  function excavator(o={}){const g=new T.Group();const s=o.s||1;const L=15*s,Wd=9.5*s;tracks(g,L,Wd);const h=new T.Group();h.position.y=3.6*s;g.add(h);h.scale.setScalar(s);
   B(h,2.6,1.1,2.6,M.gry,0,0.5,0);
-  h.add(Object.assign(body([[-7.6,0.9],[-7.6,3.8],[-6.6,4.4],[2.0,4.4],[2.4,0.9]],9.0,M.yel,{spline:false,bevel:0.3}),{}));
-  const cw=body([[-8.8,0.8],[-9.2,2.4],[-8.6,4.2],[-5.0,4.3],[-5.0,0.8]],9.2,M.green,{bevel:0.4});h.add(cw);logoEnd(h,-9.32,2.4,0,4.6,true,-1);
+  h.add(body([[-7.6,0.0],[-7.6,3.8],[-6.6,4.4],[2.0,4.4],[2.4,0.0]],9.0,M.yel,{spline:false,bevel:0.3}));
+  const cw=body([[-8.8,0.3],[-9.2,2.2],[-8.6,4.2],[-5.0,4.3],[-5.0,0.3]],9.2,M.green,{bevel:0.4});h.add(cw);logoEnd(h,-9.32,2.4,0,4.6,true,-1);
   const cb=body([[1.2,4.3],[1.2,10.0],[1.9,10.4],[5.4,10.2],[5.9,4.3]],3.8,M.yel,{spline:false,bevel:0.2});cb.position.z=-2.6;h.add(cb);
-  const cg=body([[1.6,5.0],[1.6,9.6],[5.0,9.5],[5.5,5.0]],3.9,M.glass,{spline:false,bevel:0.08});cg.position.z=-2.6;h.add(cg);
+  const cg=body([[1.6,5.0],[1.6,9.6],[5.0,9.5],[5.5,5.0]],3.9,M.glass,{spline:false,bevel:0.08});cg.position.z=-2.6;h.add(cg);for(const s_ of[-1,1])B(h,3.5,4.2,0.06,M.glass,3.5,7.4,-2.6+s_*1.95);B(h,0.06,4.0,3.2,M.glass,5.62,7.3,-2.6);
   logo(h,-3.0,3.2,4.62,4.2,false,1);logo(h,-3.0,3.2,4.62,4.2,false,-1);Cy(h,0.25,2.2,M.trim,-6.2,5.4,1.8);
   const boom=new T.Group();boom.position.set(3.2,2.8,1.0);boom.rotation.z=o.boomA??0.62;h.add(boom);
   boom.add(Object.assign(body([[0,-0.9],[0,0.9],[8,1.6],[15.5,0.7],[15.5,-0.7],[8,0.2]],1.9,M.yel,{spline:false,bevel:0.15})));
@@ -397,7 +397,7 @@ const FL=(()=>{
  function loader(){const g=new T.Group();g.add(body([[-9.5,2.6],[-9.8,5.6],[-8.6,6.4],[-2.8,6.4],[-2.8,2.6]],7.2,M.yel,{spline:false,bevel:0.35}));
   g.add(body([[-10.4,2.8],[-10.6,5.0],[-9.4,5.4],[-8.2,5.2],[-8.2,2.8]],7.4,M.green,{bevel:0.3}));logoEnd(g,-10.66,4.1,0,4.2,true,-1);
   g.add(body([[-2.8,2.6],[-2.8,4.6],[4.4,4.6],[4.6,2.6]],5.0,M.yel,{spline:false,bevel:0.3}));
-  const cb=body([[-4.2,6.4],[-4.2,11.6],[-3.6,12.0],[0.6,12.0],[1.2,6.4]],5.6,M.yel,{spline:false,bevel:0.2});g.add(cb);g.add(body([[-3.8,7.0],[-3.8,11.3],[0.5,11.3],[0.95,7.0]],5.7,M.glass,{spline:false,bevel:0.08}));
+  const cb=body([[-4.2,6.4],[-4.2,11.6],[-3.6,12.0],[0.6,12.0],[1.2,6.4]],5.6,M.yel,{spline:false,bevel:0.2});g.add(cb);g.add(body([[-3.8,7.0],[-3.8,11.3],[0.5,11.3],[0.95,7.0]],5.7,M.glass,{spline:false,bevel:0.08}));for(const s_ of[-1,1])B(g,4.0,3.8,0.06,M.glass,-1.6,9.2,s_*2.85);B(g,0.06,3.8,4.6,M.glass,1.02,9.2,0);B(g,0.06,3.6,4.6,M.glass,-4.25,9.3,0);
   logo(g,-6.0,5.0,3.62,3.6);for(const s of[-1,1]){B(g,8.6,1.0,0.9,M.yel,6.6,4.8,s*2.6,0,-0.3);}
   const bk=body([[0,0],[0.4,3.4],[2.2,3.6],[3.2,0.4],[2.8,-0.2]],9.6,M.gry,{bevel:0.1});bk.position.set(10.2,0.6,0);g.add(bk);
   wheels(g,[-6.0,3.2],3.5,2.55,1.9,M.yel);return {g,len:24};}
@@ -407,7 +407,7 @@ const FL=(()=>{
   B(g,4.4,0.3,5.2,M.blk,-1.6,9.9,0);for(const x of[-3.5,0.3])for(const s of[-1,1])B(g,0.2,4.0,0.2,M.blk,x,7.8,s*2.4);
   logo(g,-1.6,4.0,3.22,3.4);wheels(g,[-4.4],3.0,2.0,1.6,M.yel);return {g,len:16};}
  function skid(){const g=new T.Group();g.add(body([[-3.6,1.2],[-3.6,6.4],[-2.6,6.8],[1.6,6.8],[2.4,1.2]],5.4,M.yel,{spline:false,bevel:0.25}));
-  B(g,0.15,3.6,3.6,M.glass,2.3,4.3,0);B(g,1.2,2.8,5.5,M.green,-3.8,2.8,0);logoEnd(g,-4.42,3.0,0,3.2,true,-1);
+  B(g,0.15,3.6,3.6,M.glass,2.3,4.3,0);for(const s_ of[-1,1])B(g,3.2,2.6,0.06,M.glass,-0.6,4.8,s_*2.72);B(g,1.2,2.8,5.5,M.green,-3.8,2.8,0);logoEnd(g,-4.42,3.0,0,3.2,true,-1);
   for(const s of[-1,1])B(g,6.0,0.6,0.6,M.yel,0.4,5.6,s*3.0,0,-0.45);B(g,2.4,2.0,6.2,M.gry,4.2,1.0,0);wheels(g,[-2.0,1.6],2.9,1.05,0.9);logo(g,-0.6,2.4,2.72,2.4);return {g,len:10};}
  function lightTower(){const g=new T.Group();B(g,9,3.2,5.0,M.yel,0,2.9,0);B(g,4,0.3,0.4,M.steel,6.2,1.5,0);Cy(g,0.25,26,M.steel,-2.6,16,0);
   B(g,0.6,0.6,7.0,M.steel,-2.6,29,0);for(const z of[-2.6,-0.9,0.9,2.6])B(g,0.5,1.6,1.6,M.headL,-2.0,29,z);logo(g,0,3.2,2.52,3.6);wheels(g,[0],2.7,1.0,0.6);return {g,len:12};}
