@@ -156,6 +156,11 @@ footer{border-top:1px solid var(--rule);color:var(--ink-2);font-size:12.5px;padd
         <tr><td>CTS 1207</td><td>East abutment staging</td></tr>
         <tr><td>CTS 1186</td><td>Gravix Wall A (RW2–RW4)</td></tr>
         <tr><td>S-sheets</td><td>S008–S081: demolition, abutment, Bent 11, girders, deck</td></tr>
+        <tr><td>CTS 1218</td><td>Bent 11 alternate foundation: micropiles, pile cap (S-500 to S-506)</td></tr>
+        <tr><td>T129–T132</td><td>Permanent signs (Final)</td></tr>
+        <tr><td>SG008</td><td>Traffic signal, Port St at Marlin St</td></tr>
+        <tr><td>E-sheets / ES002</td><td>Roadway lighting, ITS and aerial fiber</td></tr>
+        <tr><td>C-sheets / C901–C911</td><td>Drainage, utilities; FAPS lead track and crossing</td></tr>
       </tbody></table></div>
       <div class="box"><h3>Read before use</h3>
         <ul>
@@ -187,7 +192,7 @@ function renderDetails(){const D=SEQ.details;if(!D)return;
  tbl('dtAb',null,D.abut.map(a=>[a[0],a[1]+' ('+a[2]+')']));
  tbl('dtSoe',null,D.soe.map(a=>[a[0],a[1]+' ('+a[2]+')']));
  tbl('dtTw',['Columns','Wall Sta','Top of wall EL'],D.twall.map(w=>[w.cols,w.ws0+' to '+w.ws1,w.tw0.toFixed(1)+' to '+w.tw1.toFixed(1)]));}
-fetch('seq.json?v=b20261227g').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');renderDetails();});
+fetch('seq.json?v=b20261227h').then(r=>r.json()).then(j=>{SEQ=j;renderSteps('51');renderDetails();});
 function renderSteps(s){press('#seqSeg','s',s);const box=document.getElementById('steps');box.innerHTML='';
   const today=SEQ.today?SEQ.today[s]:undefined;
   SEQ.steps[s].forEach((st,i)=>{const b=document.createElement('button');b.className='srow'+(i===today?' today':'');
