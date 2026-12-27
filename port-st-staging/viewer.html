@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261227j';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261227k';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -723,7 +723,7 @@ const rampOff=(()=>{const C=ramp.CL,o=[];for(let k=0;k<C.length;k+=4){const a=C[
 const rampP=[[-1800,766],[-1300,764],[-1006,763],[-800,761],[-600,758],[-400,755],[-250,752],[-130,749.5]].concat(rampOff.filter(p=>p[0]>-60||p[1]<700));
 const lanes={'51':{eb:eb51,wb:wb51,ramp:rampP},'52':{eb:eb52,wb:wb52,ramp:rampP},'F':{eb:ebF,wb:wbF,ramp:rampP}};
 const curveCache={};
-function curvesFor(st){if(curveCache[st])return curveCache[st];const o={};for(const k in LN[st]){const pts=LN[st][k];const Q=[];for(let i=0;i<pts.length;i+=3){const p=pts[i];Q.push(new V(p[0],p[1],-p[2]));}const c=new T.CatmullRomCurve3(Q,false,'centripetal');c.arcLengthDivisions=Math.max(400,Q.length*2);o[k]=c;}return curveCache[st]=o;}
+function curvesFor(st){if(curveCache[st])return curveCache[st];const o={};for(const k in LN[st]){const pts=LN[st][k];const Q=[];for(let i=0;i<pts.length;i+=3){const p=pts[i];Q.push(new V(p[0],p[1],-p[2]));}if(k[0]==='w')Q.reverse();const c=new T.CatmullRomCurve3(Q,false,'centripetal');c.arcLengthDivisions=Math.max(400,Q.length*2);o[k]=c;}return curveCache[st]=o;}
 const riders=[];
 const laneDbg=new T.Group();S.add(laneDbg);
 function drawLanes(st){laneDbg.clear&&laneDbg.clear();while(laneDbg.children.length)laneDbg.remove(laneDbg.children[0]);if(!q.get('lanes'))return;const cv=curvesFor(st);const cols={eb:0xff2020,wb:0x2060ff,ramp:0x20c020};
