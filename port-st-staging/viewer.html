@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261227q';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261227r';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -270,7 +270,7 @@ const SQ={};
 /*FLEET*/
 // ---------------------------------------------------------------- vehicle + Conti fleet library (smooth bodies, branded trucks, heavy equipment)
 const FL=(()=>{
- const CG=0x003f23,CM=0x68002f,CW=0xf3f3ef,CY=0xe9ad16;
+ const CG=0x003f23,CM=0x68002f,CW=0xd9caa4,CY=0xe9ad16;
  const M={
   white:std(CW,{roughness:0.32,metalness:0.3}),green:std(CG,{roughness:0.38,metalness:0.3}),maroon:std(CM,{roughness:0.4,metalness:0.3}),
   yel:std(CY,{roughness:0.45,metalness:0.25}),blk:std(0x18191a,{roughness:0.75}),trim:std(0x2a2c2e,{roughness:0.6,metalness:0.2}),
@@ -364,7 +364,7 @@ const FL=(()=>{
  function utility(){const g=new T.Group();const W=7.4;// F-550 style service body
   const c=pickup(M.white).g;// reuse cab front, hide bed by covering with body
   g.add(c);c.scale.set(1,1.04,1.07);
-  const sT=canvasTex(512,128,(x,w,h)=>{x.fillStyle='#f3f3ef';x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=3;for(const [a,b] of[[6,120],[126,250],[256,380],[386,506]]){x.strokeRect(a,10,b-a,h-20);x.fillStyle='#9aa0a6';x.fillRect((a+b)/2-14,h/2-4,28,8);}x.fillStyle='#003f23';x.fillRect(0,h-12,w,12);});
+  const sT=canvasTex(512,128,(x,w,h)=>{x.fillStyle='#d9caa4';x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=3;for(const [a,b] of[[6,120],[126,250],[256,380],[386,506]]){x.strokeRect(a,10,b-a,h-20);x.fillStyle='#9aa0a6';x.fillRect((a+b)/2-14,h/2-4,28,8);}x.fillStyle='#003f23';x.fillRect(0,h-12,w,12);});
   const sm=std(0xffffff,{map:sT,roughness:0.45,metalness:0.2});B(g,10.5,4.4,W+0.6,sm,-6.6,4.6,0);B(g,10.5,0.3,W+0.8,M.steel,-6.6,6.95,0);
   B(g,3.4,0.2,W-1,M.steel,-6.6,6.85,0);for(const s of[-1,1]){B(g,13,0.2,0.2,M.steel,-5.6,9.4,s*(W/2-0.3));for(const x of[-11.5,-1.2])B(g,0.2,2.6,0.2,M.steel,x,8.1,s*(W/2-0.3));}
   B(g,11.4,0.4,1.6,std(0xc5a35a,{roughness:0.7}),-5.6,9.75,1.2);// ladder
@@ -908,13 +908,13 @@ function place(r){if(!(r.t>=0&&r.t<1))r.t=0;let p,q2;try{p=r.c.getPointAt(Math.m
 /*FLEETPLACE*/
 {// Conti fleet on site per stage (illustrative staging; whole stage)
  const FLT={
-  '51':[['office',600,672,0,'Conti field office trailer'],['conex',647,690,0,'Conti tool / material container'],['johnny',664,692,0,'Portable toilet'],
+  '51':[['conex',647,690,0,'Conti tool / material container'],['johnny',664,692,0,'Portable toilet'],
    ['pickup',662,661,90,'Conti foreman pickup'],['pickup',671,661,90,'Conti engineer pickup'],['utility',684,662,90,'Conti mechanic / utility body truck'],['lightTower',700,690,180,'Light tower'],
    ['genset',712,688,0,'Generator'],['mats',632,660,0,'Timber crane mats'],
    ['excavator',880,683,200,'Conti excavator: Inner Port St box-out'],['dumpT',820,676,10,'Conti tri-axle dump: Inner Port St box-out haul'],['roller',968,673,0,'Conti smooth-drum roller: subbase'],
    ['skid',1040,670,170,'Conti skid steer'],['loader',1105,667,190,'Conti wheel loader: stone stockpile'],['pickup',1150,664,175,'Conti foreman pickup'],
    ['pipes',760,664,0,'Drainage pipe staged']],
-  '52':[['office',600,672,0,'Conti field office trailer'],['conex',647,690,0,'Conti tool / material container'],['johnny',664,692,0,'Portable toilet'],
+  '52':[['conex',647,690,0,'Conti tool / material container'],['johnny',664,692,0,'Portable toilet'],
    ['pickup',662,661,90,'Conti foreman pickup'],['pickup',671,661,90,'Conti engineer pickup'],['utility',684,662,90,'Conti mechanic / utility body truck'],['lightTower',700,690,180,'Light tower'],
    ['genset',712,688,0,'Generator'],['mats',632,660,0,'Timber crane mats'],
    ['pickup',650,858,0,'Conti foreman pickup'],['utility',676,858,0,'Conti utility body truck'],['lightTower',622,872,0,'Light tower'],['skid',700,862,180,'Conti skid steer']]};
