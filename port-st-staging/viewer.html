@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261227a';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261227b';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -283,15 +283,15 @@ const EQ=[];
   pilerig(){const g=new T.Group();tracks(g,17,11);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,13,4,9,red,-1,2,0);B(h,4,4.6,3.6,glass,3.5,6,-2.8);B(h,4,3,8.6,gry,-7.5,2,0);
    const lead=new T.Group();lead.position.set(8,0,0);lead.rotation.z=-0.24;h.add(lead);B(lead,1.4,72,1.4,red,0,36,0);B(lead,2.4,9,2.4,gry,0,58,0);Cy(lead,0.67,40,stl,0,30,1.8);
    B(h,1,26,1,stl,3.5,14,0,0,-0.3);return g;},
-  drill(){const g=new T.Group();tracks(g,15,10);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,11,4,8.6,yel,-1,2,0);B(h,4,4.6,3.6,glass,3.5,6,-2.6);
-   const m=new T.Group();m.position.set(7,0,0);h.add(m);B(m,1.6,55,1.6,yel,0,27.5,0);Cy(m,0.5,40,stl,1.2,24,0);Cy(m,1.8,4,gry,1.2,4,0);return g;},
+  drill(low){const g=new T.Group();tracks(g,15,10);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,11,4,8.6,yel,-1,2,0);B(h,4,4.6,3.6,glass,3.5,6,-2.6);
+   const m=new T.Group();m.position.set(7,0,0);h.add(m);const ML=low?11:55;B(m,1.6,ML,1.6,yel,0,ML/2,0);Cy(m,0.5,low?8:40,stl,1.2,low?5:24,0);Cy(m,1.8,4,gry,1.2,low?2.5:4,0);return g;},
   telehandler(){const g=new T.Group();B(g,16,3.5,7.5,yel,0,3.2,0);B(g,4,4.5,3.4,glass,-1,6.5,-1.8);for(const x of[-5.5,5.5])for(const z of[-3.6,3.6])Cy(g,1.9,1.5,blk,x,1.9,z).rotation.x=Math.PI/2;B(g,24,1.8,1.8,yel,9,9,1.2,0,0.45);return g;},
   pump(aim){const g=new T.Group();B(g,9,5.2,8.3,wht,14,4.8,0);B(g,2,2.4,7.6,glass,17.6,6.2,0);B(g,30,1.2,7.6,blk,3,1.9,0);B(g,22,3,7,gry,0,4,0);
    for(const x of[-8,-4,10,14])for(const z of[-3.6,3.6])Cy(g,1.8,1.4,blk,x,1.8,z).rotation.x=Math.PI/2;
    const turret=new T.Group();turret.position.set(-5,6,0);g.add(turret);g.userData.turret=turret;return g;},
   crane(){const g=new T.Group();tracks(g,26,19);const h=new T.Group();h.position.y=3.4;g.add(h);B(h,18,6.5,12,red,-3,3.3,0);B(h,5,6,4,glass,6,5.5,-5);B(h,6,6,11,gry,-12.5,3,0);
    const boom=lattice(110,4.5,stl);boom.position.set(5,5,0);h.add(boom);g.userData.boom=boom;g.userData.head=h;return g;}};
- for(const e of seq.equip){const mk=MK[e.t];if(!mk)continue;const g=mk();const yaw=e.yaw*Math.PI/180;
+ for(const e of seq.equip){const mk=MK[e.t];if(!mk)continue;const g=(e.t==='drill'&&/Bent 11/.test(e.n||''))?mk(true):mk();   /* low-headroom rig under Span 11/12 */const yaw=e.yaw*Math.PI/180;
   g.position.set(e.p[0],e.p[2],-e.p[1]);
   if(e.aim){const dx=e.aim[0]-e.p[0],dy=e.aim[1]-e.p[1];const ang=Math.atan2(dy,dx);
    if(e.t==='crane'){g.rotation.y=ang;const d=Math.hypot(dx,dy)-5;const hgt=e.aim[2]+25-(e.p[2]+8.4);const L=110;const a=Math.acos(Math.min(0.98,Math.max(0.2,d/L)));g.userData.boom.rotation.z=a;
