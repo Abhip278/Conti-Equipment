@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261227m';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261227n';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -387,12 +387,12 @@ const FL=(()=>{
   const cw=body([[-8.8,0.3],[-9.2,2.2],[-8.6,4.2],[-5.0,4.3],[-5.0,0.3]],9.2,M.green,{bevel:0.4});h.add(cw);logoEnd(h,-9.32,2.4,0,4.6,true,-1);
   const cb=body([[1.2,4.3],[1.2,10.0],[1.9,10.4],[5.4,10.2],[5.9,4.3]],3.8,M.yel,{spline:false,bevel:0.2});cb.position.z=-2.6;h.add(cb);
   const cg=body([[1.6,5.0],[1.6,9.6],[5.0,9.5],[5.5,5.0]],3.9,M.glass,{spline:false,bevel:0.08});cg.position.z=-2.6;h.add(cg);for(const s_ of[-1,1])B(h,3.5,4.2,0.06,M.glass,3.5,7.4,-2.6+s_*1.95);B(h,0.06,4.0,3.2,M.glass,5.62,7.3,-2.6);
-  logo(h,-3.0,3.2,4.62,4.2,false,1);logo(h,-3.0,3.2,4.62,4.2,false,-1);Cy(h,0.25,2.2,M.trim,-6.2,5.4,1.8);
+  logo(h,-1.7,2.6,4.62,3.6,false,1);logo(h,-1.7,2.6,4.62,3.6,false,-1);Cy(h,0.25,2.2,M.trim,-6.2,5.4,1.8);
   const boom=new T.Group();boom.position.set(3.2,2.8,1.0);boom.rotation.z=o.boomA??0.62;h.add(boom);
-  boom.add(Object.assign(body([[0,-0.9],[0,0.9],[8,1.6],[15.5,0.7],[15.5,-0.7],[8,0.2]],1.9,M.yel,{spline:false,bevel:0.15})));
-  const arm=new T.Group();arm.position.set(15.2,0,0);arm.rotation.z=o.armA??-1.95;boom.add(arm);arm.add(body([[0,-0.7],[0,0.7],[10.5,0.45],[10.5,-0.45]],1.6,M.yel,{spline:false,bevel:0.12}));
-  Cy(boom,0.32,9.5,M.chrome,6,-1.3,0,'x');
-  const bk=new T.Group();bk.position.set(10.4,0,0);bk.rotation.z=o.bkA??-0.6;arm.add(bk);bk.add(body([[0,0.5],[0.4,-2.6],[2.4,-3.4],[3.4,-1.2],[1.6,0.6]],3.6,M.gry,{bevel:0.1}));
+  boom.add(body([[-0.4,-1.0],[-0.4,1.0],[6.5,2.1],[9.5,1.9],[15.6,0.8],[15.6,-0.8],[9.0,0.2],[6.5,0.0]],2.3,M.yel,{spline:false,bevel:0.25}));for(const s_ of[-1,1]){const c1=Cy(boom,0.28,7.5,M.chrome,4.2,-0.9,s_*0.85,'x');c1.rotation.z=Math.PI/2+0.32;}Cy(boom,0.3,6.5,M.chrome,11.5,2.2,0,'x').rotation.z=Math.PI/2-0.12;
+  const arm=new T.Group();arm.position.set(15.2,0,0);arm.rotation.z=o.armA??-1.95;boom.add(arm);arm.add(body([[-1.2,0.4],[-0.6,1.3],[1.2,1.0],[10.5,0.5],[10.5,-0.5],[0,-0.8]],1.8,M.yel,{spline:false,bevel:0.15}));
+  
+  const bk=new T.Group();bk.position.set(10.4,0,0);bk.rotation.z=o.bkA??-0.6;arm.add(bk);bk.add(body([[0,0.5],[0.4,-2.6],[2.4,-3.4],[3.4,-1.2],[1.6,0.6]],3.6,M.gry,{bevel:0.1}));for(let i=0;i<5;i++)B(bk,0.5,0.6,0.35,M.steel,2.6,-3.55,-1.4+i*0.7,0,0.5);
   return g;}
  function loader(){const g=new T.Group();g.add(body([[-9.5,2.6],[-9.8,5.6],[-8.6,6.4],[-2.8,6.4],[-2.8,2.6]],7.2,M.yel,{spline:false,bevel:0.35}));
   g.add(body([[-10.4,2.8],[-10.6,5.0],[-9.4,5.4],[-8.2,5.2],[-8.2,2.8]],7.4,M.green,{bevel:0.3}));logoEnd(g,-10.66,4.1,0,4.2,true,-1);
