@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261228f';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261228g';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -370,12 +370,12 @@ const FL=(()=>{
   B(g,11.4,0.4,1.6,std(0xc5a35a,{roughness:0.7}),-5.6,9.75,1.2);// ladder
   B(g,1.7,0.5,0.55,M.amber,2.0,7.2,0);logo(g,-6.6,5.4,W/2+0.34,4.4);logo(g,0.8,4.3,3.72,2.8);logoEnd(g,-11.9,5.4,0,4.4,false,-1);
   B(g,0.8,0.9,3,M.trim,-12.2,2.0,0);return {g,len:21.5};}
- function dumpT(){const g=cab(M.white,{beacon:true,axles:[-3,-6.6,-10.2],frameL:28,frameX:0});
+ function dumpT(){const g=cab(M.white,{beacon:true,axles:[-3,-6.6,-10.2],frameL:24.6,frameX:0.6});
   const db=new T.Group();g.add(db);db.position.set(-3.8,4.0,0);
   B(db,16,0.5,8.0,M.green,0,0.25,0);for(const s of[-1,1])B(db,16,5.2,0.3,M.green,0,2.85,s*3.85);B(db,0.35,5.6,8.0,M.green,8.0,3.0,0);B(db,0.35,5.2,8.0,M.green,-8.0,2.85,0);
   B(db,5,0.3,8.4,M.green,9.6,5.6,0);for(let i=0;i<5;i++)for(const s of[-1,1])B(db,0.25,5.2,0.2,M.green,-6.4+i*3.2,2.85,s*4.02);
   B(db,15.4,0.9,7.3,std(0x5d4a36,{roughness:1}),-0.2,4.8,0);// load
-  logo(g,-3.8,7.1,4.14,6.0,true);logo(g,7.4,6.4,4.02,2.4);B(g,0.4,0.25,6.6,M.maroon,-12.0,3.1,0);return {g,len:30};}
+  logo(g,-3.8,7.1,4.14,6.0,true);logo(g,7.4,6.4,4.02,2.4);B(g,0.4,0.25,6.6,M.maroon,-11.9,2.6,0);B(db,0.5,0.5,8.6,M.steel,-8.25,5.6,0);for(const s of[-1,1]){B(db,0.6,4.6,0.5,M.green,-8.3,2.8,s*3.2);B(g,0.15,0.5,0.9,M.tailL,-12.15,3.3,s*3.0);B(g,0.12,1.8,2.0,M.blk,-11.7,1.6,s*3.0);}const cylD=new T.Mesh(new T.CylinderGeometry(0.35,0.35,4.2,12),M.chrome);cylD.position.set(4.6,3.6,0);cylD.rotation.z=0.25;g.add(cylD);return {g,len:30};}
  function lowboyT(){const g=cab(M.white,{beacon:true,sleeper:false,frameL:14,frameX:6});const t=new T.Group();g.add(t);B(t,32,1.0,8.6,M.blk,-16,2.6,0);B(t,6,1,8.6,M.blk,1.5,4.2,0);wheels(t,[-28,-31],3.4,1.4,1.6);logo(g,7.8,6.2,4.02,2.4);return {g,len:46};}
  // ---------------- heavy equipment (Conti livery: yellow with Conti-green counterweight and logo)
  function tracks(g,L,Wd){for(const s of[-1,1]){const t=body([[-L/2,0.2],[-L/2-1.1,1.3],[-L/2,2.5],[L/2,2.5],[L/2+1.1,1.3],[L/2,0.2]],2.3,M.blk,{spline:false,bevel:0.15});t.position.z=s*Wd/2;g.add(t);
