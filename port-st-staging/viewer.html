@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261227v';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261227w';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -972,7 +972,7 @@ async function setStage(s){if(!tx.stages[s])return;stage=s;/*FLX*/if(window.__fl
 function stopPlayIfStage(){}
 // ---------------------------------------------------------------- UI and cameras
 let mode='orbit',ride=null;const look={yaw:0,pitch:-0.1};const keys={};
-const views={abut:[[470,95,-840],[532,0,-752]],abutN:[[470,95,-690],[532,0,-790]],b11:[[392,70,-700],[444,8,-768]],b11N:[[392,70,-835],[444,8,-768]],span:[[370,95,-680],[490,14,-768]],twall:[[585,75,-630],[700,8,-735]],over2:[[300,260,-560],[520,10,-760]],cutA:[[575,45,-765],[520,6,-765]],cutL:[[530,40,-850],[530,6,-760]],over:[[-380,1750,1500],[420,0,-520]],plan:[[600,4300,-300.1],[600,0,-300]],ramp:[[120,230,-160],[420,12,-560]],tie:[[1500,220,-1150],[1050,0,-790]],corbin:[[880,380,420],[650,0,-120]],cam:[[620,75,-930],[200,15,-700]]};
+const views={abut:[[470,95,-840],[532,0,-752]],abutN:[[470,95,-690],[532,0,-790]],b11:[[392,70,-700],[444,8,-768]],b11N:[[392,70,-835],[444,8,-768]],span:[[370,95,-680],[490,14,-768]],twall:[[585,75,-630],[700,8,-735]],over2:[[300,260,-560],[520,10,-760]],cutA:[[575,45,-765],[520,6,-765]],cutL:[[530,40,-850],[530,6,-760]],over:[[-20,820,60],[620,0,-720]],plan:[[600,4300,-300.1],[600,0,-300]],ramp:[[120,230,-160],[420,12,-560]],tie:[[1500,220,-1150],[1050,0,-790]],corbin:[[880,380,420],[650,0,-120]],cam:[[620,75,-930],[200,15,-700]]};
 function setView(v){if(!views[v])return;ride=null;setMode('orbit');document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('#rides button').forEach(b=>b.classList.remove('on'));C.position.set(...views[v][0]);ctl.target.set(...views[v][1]);ctl.update();}
 function setMode(m){mode=m;document.querySelectorAll('#roam button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));ctl.enabled=m==='orbit'&&!ride;document.getElementById('help').style.display=m==='orbit'?'none':'block';document.getElementById('pad').style.display=(m!=='orbit'&&matchMedia('(pointer:coarse)').matches)?'grid':'none';
  if(m!=='orbit'){ride=null;document.querySelectorAll('#rides button').forEach(b=>b.classList.remove('on'));const d=new V().subVectors(ctl.target,C.position);look.yaw=Math.atan2(d.x,-d.z);look.pitch=m==='walk'?-0.05:Math.max(-1.2,Math.atan2(d.y,Math.hypot(d.x,d.z)));if(m==='walk')C.position.y=surfY(C.position.x,C.position.z)+5.5;canvas.focus();}}
