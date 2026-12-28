@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261228h';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261228i';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -385,11 +385,22 @@ const FL=(()=>{
   B(h,2.6,1.1,2.6,M.gry,0,0.5,0);
   h.add(body([[-7.6,0.0],[-7.6,3.8],[-6.6,4.4],[2.0,4.4],[2.4,0.0]],9.0,M.yel,{spline:false,bevel:0.3}));
   const cw=body([[-8.8,0.3],[-9.2,2.2],[-8.6,4.2],[-5.0,4.3],[-5.0,0.3]],9.2,M.green,{bevel:0.4});h.add(cw);logoEnd(h,-9.32,2.4,0,4.6,true,-1);
-  const cb=body([[1.2,4.3],[1.2,10.0],[1.9,10.4],[5.4,10.2],[5.9,4.3]],3.8,M.yel,{spline:false,bevel:0.2});cb.position.z=-2.6;h.add(cb);
-  const cg=body([[1.6,5.0],[1.6,9.6],[5.0,9.5],[5.5,5.0]],3.9,M.glass,{spline:false,bevel:0.08});cg.position.z=-2.6;h.add(cg);for(const s_ of[-1,1])B(h,3.5,4.2,0.06,M.glass,3.5,7.4,-2.6+s_*1.95);B(h,0.06,4.0,3.2,M.glass,5.62,7.3,-2.6);
+  {// operator cab: rear wall + roof solid, four posts, tinted glass on front / both sides / rear upper, wiper, guard bars
+   const zc=-2.6,hz=1.9,x0=1.3,x1=5.5,y0=4.4,y1=10.0;
+   h.add(Object.assign(body([[x0,y0],[x0,y1],[x0+0.5,y1+0.35],[x1-0.4,y1+0.25],[x1,y1-0.3],[x1,y0]],0.2,M.yel,{spline:false,bevel:0.0}),{}));
+   B(h,x1-x0,0.6,hz*2,M.yel,(x0+x1)/2,y0+0.3,zc);B(h,x1-x0+0.2,0.35,hz*2+0.2,M.yel,(x0+x1)/2,y1+0.25,zc);
+   B(h,0.3,y1-y0,hz*2,M.yel,x0+0.15,(y0+y1)/2,zc);
+   for(const x of[x0+0.15,x1-0.15])for(const z of[zc-hz+0.12,zc+hz-0.12])B(h,0.28,y1-y0,0.28,M.yel,x,(y0+y1)/2,z);
+   const fg=B(h,0.06,y1-y0-0.9,hz*2-0.4,M.glass,x1-0.05,(y0+y1)/2+0.2,zc);fg.rotation.z=0.06;
+   for(const z of[zc-hz+0.02,zc+hz-0.02])B(h,x1-x0-0.6,y1-y0-0.9,0.05,M.glass,(x0+x1)/2+0.1,(y0+y1)/2+0.2,z);
+   B(h,0.05,2.2,hz*2-0.4,M.glass,x0-0.02,y1-1.4,zc);
+   const wp=B(h,0.05,3.2,0.08,M.blk,x1+0.0,(y0+y1)/2+0.4,zc+0.4);wp.rotation.x=0.5;
+   for(let i=0;i<3;i++)B(h,0.08,0.08,hz*2-0.4,M.blk,x1+0.06,y0+1.6+i*1.4,zc);
+   B(h,0.5,0.4,0.5,M.amber,x0+0.6,y1+0.65,zc);for(const z of[zc-1.2,zc+1.2])B(h,0.4,0.35,0.5,M.headL,x1-0.2,y1+0.55,z);
+   B(h,1.0,0.12,0.9,M.trim,x0-0.2,y0+1.0,zc+hz+0.4);}
   logo(h,-1.7,2.6,4.62,3.6,false,1);logo(h,-1.7,2.6,4.62,3.6,false,-1);Cy(h,0.25,2.2,M.trim,-6.2,5.4,1.8);
   const boom=new T.Group();boom.position.set(3.2,2.8,1.0);boom.rotation.z=o.boomA??0.62;h.add(boom);
-  boom.add(body([[-0.4,-1.0],[-0.4,1.0],[6.5,2.1],[9.5,1.9],[15.6,0.8],[15.6,-0.8],[9.0,0.2],[6.5,0.0]],2.3,M.yel,{spline:false,bevel:0.25}));for(const s_ of[-1,1]){const c1=Cy(boom,0.28,7.5,M.chrome,4.2,-0.9,s_*0.85,'x');c1.rotation.z=Math.PI/2+0.32;}Cy(boom,0.3,6.5,M.chrome,11.5,2.2,0,'x').rotation.z=Math.PI/2-0.12;
+  boom.add(body([[-0.4,-0.9],[-0.4,0.9],[6.5,1.8],[9.5,1.6],[15.6,0.7],[15.6,-0.7],[9.0,-0.1],[6.5,-0.3]],2.0,M.yel,{spline:false,bevel:0.25}));for(const s_ of[-1,1]){const c1=Cy(boom,0.28,7.5,M.chrome,4.2,-0.9,s_*0.85,'x');c1.rotation.z=Math.PI/2+0.32;}Cy(boom,0.3,6.5,M.chrome,11.5,2.2,0,'x').rotation.z=Math.PI/2-0.12;
   const arm=new T.Group();arm.position.set(15.2,0,0);arm.rotation.z=o.armA??-1.95;boom.add(arm);arm.add(body([[-1.2,0.4],[-0.6,1.3],[1.2,1.0],[10.5,0.5],[10.5,-0.5],[0,-0.8]],1.8,M.yel,{spline:false,bevel:0.15}));
   
   const bk=new T.Group();bk.position.set(10.4,0,0);bk.rotation.z=o.bkA??-0.6;arm.add(bk);bk.add(body([[0,0.5],[0.4,-2.6],[2.4,-3.4],[3.4,-1.2],[1.6,0.6]],3.6,M.gry,{bevel:0.1}));for(let i=0;i<5;i++)B(bk,0.5,0.6,0.35,M.steel,2.6,-3.55,-1.4+i*0.7,0,0.5);
