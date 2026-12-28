@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261228b';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261228c';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -394,13 +394,35 @@ const FL=(()=>{
   
   const bk=new T.Group();bk.position.set(10.4,0,0);bk.rotation.z=o.bkA??-0.6;arm.add(bk);bk.add(body([[0,0.5],[0.4,-2.6],[2.4,-3.4],[3.4,-1.2],[1.6,0.6]],3.6,M.gry,{bevel:0.1}));for(let i=0;i<5;i++)B(bk,0.5,0.6,0.35,M.steel,2.6,-3.55,-1.4+i*0.7,0,0.5);
   return g;}
- function loader(){const g=new T.Group();g.add(body([[-9.5,2.6],[-9.8,5.6],[-8.6,6.4],[-2.8,6.4],[-2.8,2.6]],7.2,M.yel,{spline:false,bevel:0.35}));
-  g.add(body([[-10.4,2.8],[-10.6,5.0],[-9.4,5.4],[-8.2,5.2],[-8.2,2.8]],7.4,M.green,{bevel:0.3}));logoEnd(g,-10.66,4.1,0,4.2,true,-1);
-  g.add(body([[-2.8,2.6],[-2.8,4.6],[4.4,4.6],[4.6,2.6]],5.0,M.yel,{spline:false,bevel:0.3}));
-  const cb=body([[-4.2,6.4],[-4.2,11.6],[-3.6,12.0],[0.6,12.0],[1.2,6.4]],5.6,M.yel,{spline:false,bevel:0.2});g.add(cb);g.add(body([[-3.8,7.0],[-3.8,11.3],[0.5,11.3],[0.95,7.0]],5.7,M.glass,{spline:false,bevel:0.08}));for(const s_ of[-1,1])B(g,4.0,3.8,0.06,M.glass,-1.6,9.2,s_*2.85);B(g,0.06,3.8,4.6,M.glass,1.02,9.2,0);B(g,0.06,3.6,4.6,M.glass,-4.25,9.3,0);
-  logo(g,-6.0,5.0,3.62,3.6);for(const s of[-1,1]){B(g,8.6,1.0,0.9,M.yel,6.6,4.8,s*2.6,0,-0.3);}
-  const bk=body([[0,0],[0.4,3.4],[2.2,3.6],[3.2,0.4],[2.8,-0.2]],9.6,M.gry,{bevel:0.1});bk.position.set(10.2,0.6,0);g.add(bk);
-  wheels(g,[-6.0,3.2],3.5,2.55,1.9,M.yel);return {g,len:24};}
+ const bar=(g,x0,y0,x1,y1,t,d,m,z)=>{const L=Math.hypot(x1-x0,y1-y0);return B(g,L,t,d,m,(x0+x1)/2,(y0+y1)/2,z,0,Math.atan2(y1-y0,x1-x0));};
+ const cyl=(g,x0,y0,x1,y1,r,z)=>{const L=Math.hypot(x1-x0,y1-y0),q=new T.Mesh(new T.CylinderGeometry(r,r,L,12),M.chrome);q.position.set((x0+x1)/2,(y0+y1)/2,z);q.rotation.z=Math.atan2(y1-y0,x1-x0)-Math.PI/2;q.castShadow=true;g.add(q);
+  const h=new T.Mesh(new T.CylinderGeometry(r*1.5,r*1.5,L*0.55,12),M.yel);h.position.set(x0+(x1-x0)*0.27,y0+(y1-y0)*0.27,z);h.rotation.z=q.rotation.z;h.castShadow=true;g.add(h);};
+ function loader(){const g=new T.Group();
+  // rear frame / engine hood sloping down to the back, green counterweight + grille
+  g.add(body([[-10.0,2.4],[-10.2,5.4],[-9.6,5.9],[-3.4,6.5],[-3.0,6.5],[-3.0,2.4]],6.6,M.yel,{spline:false,bevel:0.35}));
+  g.add(body([[-11.0,1.6],[-11.2,4.6],[-10.2,5.2],[-9.0,5.0],[-9.0,1.6]],7.2,M.green,{bevel:0.3}));logoEnd(g,-11.25,3.4,0,4.4,true,-1);
+  for(let i=0;i<5;i++)B(g,0.05,0.25,4.4,M.blk,-10.24,4.55+i*0.0,0).position.set(-10.24,3.2+i*0.45,0);
+  Cy(g,0.22,2.2,M.blk,-7.6,7.4,1.6);B(g,1.6,1.2,1.6,M.gry,-7.0,6.4,-1.8);
+  // articulation hitch + front frame + fenders
+  B(g,1.6,2.2,2.4,M.blk,-2.4,3.4,0);g.add(body([[-1.6,2.2],[-1.6,4.6],[4.6,4.6],[5.4,2.2]],4.0,M.yel,{spline:false,bevel:0.25}));
+  for(const s of[-1,1]){B(g,4.4,0.35,1.9,M.yel,-6.0,5.95,s*3.45);B(g,4.0,0.35,1.9,M.yel,3.2,5.55,s*3.45);}
+  // ROPS cab: posts, roof overhang, inset glass, door handle rail
+  const cx0=-4.8,cx1=0.2,cz=2.3,y0=6.5,y1=11.6;
+  g.add(body([[cx0-0.2,y0-0.4],[cx0-0.2,y0+1.0],[cx1+0.3,y0+1.0],[cx1+0.3,y0-0.4]],5.0,M.yel,{spline:false,bevel:0.1}));
+  for(const x of[cx0,cx1])for(const z of[-cz,cz])B(g,0.35,y1-y0-1,0.35,M.yel,x,(y0+1+y1)/2,z);
+  B(g,cx1-cx0+1.4,0.45,cz*2+1.0,M.yel,(cx0+cx1)/2+0.2,y1+0.2,0);B(g,cx1-cx0+0.6,0.2,cz*2+0.4,M.blk,(cx0+cx1)/2+0.2,y1-0.1,0);
+  for(const z of[-cz,cz])B(g,cx1-cx0-0.3,y1-y0-1.4,0.05,M.glass,(cx0+cx1)/2,(y0+1+y1)/2,z);
+  B(g,0.05,y1-y0-1.4,cz*2-0.3,M.glass,cx1+0.02,(y0+1+y1)/2,0);B(g,0.05,y1-y0-1.6,cz*2-0.3,M.glass,cx0-0.02,(y0+1+y1)/2+0.1,0);
+  for(const z of[-1.4,1.4])B(g,0.5,0.4,0.6,M.headL,cx1+0.4,y1+0.1,z);B(g,0.5,0.5,0.5,M.amber,cx0+0.6,y1+0.65,0);
+  logo(g,-6.6,4.6,3.32,3.6);
+  // Z-bar lift arms (pivot high on the front frame), lift + tilt cylinders, bucket
+  const px=1.0,py=6.0,bx=10.4,by=2.2;
+  for(const z of[-2.0,2.0]){bar(g,px,py,6.0,5.6,0.9,0.55,M.yel,z);bar(g,6.0,5.6,bx,by,0.9,0.55,M.yel,z);Cy(g,0.45,0.9,M.blk,px,py,z,'z');Cy(g,0.4,0.9,M.blk,bx,by,z,'z');
+   cyl(g,1.6,3.0,5.4,5.0,0.26,z*1.18);}
+  bar(g,5.6,5.9,8.4,7.6,0.8,0.7,M.yel,0);bar(g,8.4,7.6,10.2,4.4,0.6,0.6,M.yel,0);cyl(g,2.0,5.0,7.4,7.0,0.3,0);
+  const bk=body([[0,0],[0.3,3.6],[1.6,4.4],[2.6,3.8],[3.6,0.3],[3.4,-0.1]],9.2,M.gry,{bevel:0.08});bk.position.set(9.6,0.25,0);g.add(bk);
+  B(g,0.4,0.2,9.2,M.steel,13.15,0.3,0);for(let z=-4.0;z<=4.01;z+=1.0)B(g,0.8,0.18,0.35,M.steel,13.5,0.3,z);
+  wheels(g,[-6.0,3.2],3.45,2.6,1.9,M.yel);return {g,len:25};}
  function roller(){const g=new T.Group();Cy(g,2.4,7.0,M.steel,6.2,2.4,0,'z',24);B(g,1.2,3.6,7.6,M.yel,6.2,4.4,0);B(g,4.8,0.6,7.6,M.yel,6.2,6.4,0);
   g.add(body([[-6.8,1.8],[-7.0,5.2],[-6.0,5.8],[2.6,5.8],[3.0,1.8]],6.4,M.yel,{spline:false,bevel:0.3}));
   g.add(body([[-7.5,2.0],[-7.6,4.6],[-6.6,5.0],[-5.4,5.0],[-5.4,2.0]],6.5,M.green,{bevel:0.3}));logoEnd(g,-7.65,3.6,0,3.8,true,-1);
