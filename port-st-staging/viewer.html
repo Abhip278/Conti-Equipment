@@ -169,7 +169,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;su
 const sc=sun.shadow.camera;sc.left=-260;sc.right=260;sc.top=260;sc.bottom=-260;sc.near=10;sc.far=3000;
 S.add(sun);S.add(sun.target);
 // ---------------------------------------------------------------- data
-const BV='b20261228n';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
+const BV='b20261228o';const j=async f=>{const r=await fetch(f+'?v='+BV);if(!r.ok)throw new Error(f+' '+r.status);return r.json();};
 const [tx,geo,seq,LN,dev,d52,dF,sg,labels,ramp,psF,bldg,LF]=await Promise.all(['tex.json','geo.json','seq.json','lanes.json','devices.json','dev52.json','devF.json','signs.json','labels.json','ramp.json','signsF.json','bldg.json','lift.json'].map(j));
 const TL=new T.TextureLoader();const maxAn=R.capabilities.getMaxAnisotropy();
 const tex=(f,o={})=>new Promise(res=>TL.load(f+(f.indexOf('?')<0&&!/^(data|blob):/.test(f)?'?v='+BV:''),t=>{t.anisotropy=Math.min(8,maxAn);t.encoding=T.sRGBEncoding;Object.assign(t,o);res(t);},undefined,()=>res(null)));
@@ -897,7 +897,7 @@ for(const l of (seq.lab3d||[])){const c=document.createElement('canvas'),x=c.get
   for(const it of items){const h=lift?it.hF:0;it.o.position.y=h;if(it.v)it.o.visible=it.v.includes(s);if(it.l){it.l.position.y=h+(it.lh||5);it.l.userData.grp=it.grp;}}};
  window.__utilStage='51';
  setInterval(()=>{if(!on){gL.visible=false;return;}gL.visible=true;const s=window.__utilStage;for(const it of items){if(!it.l)continue;const vis=(it.grp==='P'?s!=='51':it.grp==='D'?s==='51':it.grp==='I'?s==='F':true)&&(!it.v||it.v.includes(s));
-  const d=Math.hypot(C.position.x-it.x,C.position.z+it.y);it.l.visible=vis&&d<170;it._d=d;}const sh=items.filter(it=>it.l&&it.l.visible).sort((a,b)=>a._d-b._d),kept=[],vv=new T.Vector3();for(const it of sh){it.l.getWorldPosition(vv);vv.project(C);const px=vv.x*innerWidth/2,py=vv.y*innerHeight/2;if(kept.some(k=>Math.abs(k[0]-px)<150&&Math.abs(k[1]-py)<34)){it.l.visible=false;continue;}kept.push([px,py]);}},350);
+  const d=Math.hypot(C.position.x-it.x,C.position.z+it.y);it.l.visible=vis&&d<170;it._d=d;}const sh=items.filter(it=>it.l&&it.l.visible).sort((a,b)=>a._d-b._d),kept=[],vv=new T.Vector3();for(const it of sh){it.l.getWorldPosition(vv);vv.project(C);const px=vv.x*innerWidth/2,py=vv.y*innerHeight/2;if(kept.some(k=>Math.abs(k[0]-px)<150&&Math.abs(k[1]-py)<34)){it.l.visible=false;continue;}/*LBLOCC*/if(!window.__occ){window.__occ=[];S.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&[deckM,botM,fasM].includes(o.material))window.__occ.push(o);});}{const shown=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true;};const oc=window.__occ.filter(shown);if(oc.length){const lp=new T.Vector3(it.x,(it.l.position.y-(it.lh||5))+1.5,-it.y);const dir=lp.clone().sub(C.position);const L=dir.length();dir.normalize();const rc=new T.Raycaster(C.position,dir,0,L-1.5);if(rc.intersectObjects(oc,false).length){it.l.visible=false;continue;}}}kept.push([px,py]);}},350);
  const cb=document.getElementById('tUtil');if(cb)cb.onchange=e=>{on=e.target.checked;window.__util(window.__utilStage);};
  window.__util('51');}
 // ---------------------------------------------------------------- vehicles
